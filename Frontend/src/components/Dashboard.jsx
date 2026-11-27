@@ -1,7 +1,7 @@
 import axios from "axios";
 import { useEffect, useState } from "react";
 
-function Dashboard() {
+export const Dashboard = () => {
     const [data, setData] = useState(null);
 
     useEffect(() => {
@@ -18,10 +18,12 @@ function Dashboard() {
         <div>
             <h1>Dashboard</h1>
             {data && (
+                <>
                 <p>Total Users: {data.total_users}</p>
+                <p>Total Orders: {data.total_orders}</p>
+                </>
             )}
         </div>
     );
 }
 
-export default Dashboard;
