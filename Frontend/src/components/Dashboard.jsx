@@ -18,7 +18,6 @@ export const Dashboard = () => {
 
   return (
     <div>
-      <h1 className="man-utd-heading">Welcome To Manchester United Store</h1>
       {/* {data && (
         <>
           <p>Total Users: {data.total_users}</p>

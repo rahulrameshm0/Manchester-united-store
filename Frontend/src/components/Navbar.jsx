@@ -1,0 +1,36 @@
+import { Link } from "react-router-dom";
+
+export const Navbar = () => {
+  return (
+    <div>
+      <div className="nav-list">
+        <ul className="link-list">
+          <li>
+            <h2 className="store-heading">United Store</h2>
+          </li>
+          <li><Link>Jerseys</Link></li>
+          <li><Link>Trainingwear</Link></li>
+          <li><Link>NewFashion</Link></li>
+          <li><Link>Retro</Link></li>
+          <li><Link>Accessories</Link></li>
+          <li><Link>Gifts</Link></li>
+          <li><Link>Auctions</Link></li>
+          <li><Link>Sale</Link></li>
+          <li>
+            <Link><ion-icon name="search-outline"></ion-icon></Link>
+          </li>
+          <li>
+            <Link><ion-icon name="person-outline"></ion-icon></Link>
+          </li>
+          <li>
+            <Link><ion-icon name="heart-outline"></ion-icon></Link>
+          </li>
+          <li>
+            <Link><ion-icon name="bag-outline"></ion-icon></Link>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+
+};

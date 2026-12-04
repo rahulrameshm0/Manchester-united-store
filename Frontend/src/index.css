@@ -108,3 +108,19 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Navbar */
+
+.store-heading{
+  color: rgb(246, 69, 69);
+}
+
+.link-list{
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  justify-content: space-between;
+  padding: 0 1.2rem;
+  list-style: none;
+}
+
