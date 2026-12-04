@@ -10,7 +10,7 @@ export const Navbar = () => {
           </li>
           <li><Link>Jerseys</Link></li>
           <li><Link>Trainingwear</Link></li>
-          <li><Link>NewFashion</Link></li>
+          <li><Link>New Fashion</Link></li>
           <li><Link>Retro</Link></li>
           <li><Link>Accessories</Link></li>
           <li><Link>Gifts</Link></li>
