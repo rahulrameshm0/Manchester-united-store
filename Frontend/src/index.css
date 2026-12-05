@@ -55,13 +55,6 @@ body {
 }
 
 #root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
   box-sizing: border-box;
 }
 
@@ -120,10 +113,12 @@ code {
   align-items: center;
   gap: 1rem;
   justify-content: space-between;
-  padding: 0 1.2rem;
+  padding: 0 2rem;
   list-style: none;
 }
 
 .link-list a{
   text-decoration: none;
+  color: #f4f3ec;
+  font-size: 1.2rem;
 }
