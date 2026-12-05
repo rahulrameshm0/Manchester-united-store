@@ -124,3 +124,6 @@ code {
   list-style: none;
 }
 
+.link-list a{
+  text-decoration: none;
+}
