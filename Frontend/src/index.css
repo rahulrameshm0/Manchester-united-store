@@ -105,16 +105,16 @@ code {
 }
 
 /* Navbar */
-.navbar-contents{
+.navbar-contents {
   background-color: #08060d;
   padding: 0.2rem 0;
 }
 
-.store-heading{
+.store-heading {
   color: rgb(246, 69, 69);
 }
 
-.link-list{
+.link-list {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -123,7 +123,7 @@ code {
   list-style: none;
 }
 
-.link-list a{
+.link-list a {
   text-decoration: none;
   color: #f4f3ec;
   font-size: 1.2rem;
