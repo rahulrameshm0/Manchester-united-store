@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import banner from "../assets/utd-img/"
 
 export const Dashboard = () => {
   const [data, setData] = useState(null);
@@ -16,14 +17,16 @@ export const Dashboard = () => {
       });
   }, []);
 
-  return (
-    <div>
-      {/* {data && (
-        <>
-          <p>Total Users: {data.total_users}</p>
-          <p>Total Orders: {data.total_orders}</p>
-        </>
-      )} */}
-    </div>
-  );
+  return <div>
+    <img src={banner} alt="utd-banner" />
+  </div>;
 };
+
+{
+  /* {data && (
+  <>
+    <p>Total Users: {data.total_users}</p>
+    <p>Total Orders: {data.total_orders}</p>
+  </>
+)} */
+}
