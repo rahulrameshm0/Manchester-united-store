@@ -8,29 +8,52 @@ export const Navbar = () => {
           <li>
             <h2 className="store-heading">United Store</h2>
           </li>
-          <li><Link>Jerseys</Link></li>
-          <li><Link>Trainingwear</Link></li>
-          <li><Link>New Fashion</Link></li>
-          <li><Link>Retro</Link></li>
-          <li><Link>Accessories</Link></li>
-          <li><Link>Gifts</Link></li>
-          <li><Link>Auctions</Link></li>
-          <li><Link>Sale</Link></li>
           <li>
-            <Link><ion-icon name="search-outline"></ion-icon></Link>
+            <Link>Jerseys</Link>
           </li>
           <li>
-            <Link><ion-icon name="person-outline"></ion-icon></Link>
+            <Link>Trainingwear</Link>
           </li>
           <li>
-            <Link><ion-icon name="heart-outline"></ion-icon></Link>
+            <Link>New Fashion</Link>
           </li>
           <li>
-            <Link><ion-icon name="bag-outline"></ion-icon></Link>
+            <Link>Retro</Link>
+          </li>
+          <li>
+            <Link>Accessories</Link>
+          </li>
+          <li>
+            <Link>Gifts</Link>
+          </li>
+          <li>
+            <Link>Auctions</Link>
+          </li>
+          <li>
+            <Link>Sale</Link>
+          </li>
+          <li>
+            <Link>
+              <ion-icon name="search-outline"></ion-icon>
+            </Link>
+          </li>
+          <li>
+            <Link>
+              <ion-icon name="person-outline"></ion-icon>
+            </Link>
+          </li>
+          <li>
+            <Link>
+              <ion-icon name="heart-outline"></ion-icon>
+            </Link>
+          </li>
+          <li>
+            <Link>
+              <ion-icon name="bag-outline"></ion-icon>
+            </Link>
           </li>
         </ul>
       </div>
     </div>
   );
-
 };
