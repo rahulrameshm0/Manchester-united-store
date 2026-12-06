@@ -104,6 +104,11 @@ code {
 
 /* Navbar */
 
+.navbar-contents{
+  background-color: #08060d;
+  padding: 0.2rem 0;
+}
+
 .store-heading{
   color: rgb(246, 69, 69);
 }

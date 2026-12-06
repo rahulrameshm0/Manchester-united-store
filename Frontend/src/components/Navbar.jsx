@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export const Navbar = () => {
   return (
-    <div>
+    <div className="navbar-contents">
       <div className="nav-list">
         <ul className="link-list">
           <li>
