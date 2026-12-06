@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import banner from "../assets/utd-img/"
+import banner from "../assets/utd-img/banner-1.png"
 
 export const Dashboard = () => {
   const [data, setData] = useState(null);
