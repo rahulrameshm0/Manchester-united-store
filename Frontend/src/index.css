@@ -114,12 +114,13 @@ code {
 
 .store-heading {
   color: rgb(246, 69, 69);
+  text-transform: uppercase;
 }
 
 .link-list {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.2rem;
   justify-content: space-between;
   padding: 0 2rem;
   list-style: none;

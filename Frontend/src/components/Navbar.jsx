@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import banner from "../assets/utd-img/utd-icon.png";
 
 export const Navbar = () => {
   return (
@@ -6,7 +7,14 @@ export const Navbar = () => {
       <div className="nav-list">
         <ul className="link-list">
           <li>
-            <h2 className="store-heading">United Store</h2>
+            <Link>
+              <h2 className="store-heading flex items-center">
+                {" "}
+                <span>United</span>
+                <img src={banner} alt="utd-icon" />
+                <span> Store</span>
+              </h2>
+            </Link>
           </li>
           <li>
             <Link>Jerseys</Link>
