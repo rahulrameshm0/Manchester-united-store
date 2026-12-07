@@ -115,6 +115,8 @@ code {
 .store-heading {
   color: rgb(246, 69, 69);
   text-transform: uppercase;
+  font-weight: 700;
+  font-size: 1.6rem;
 }
 
 .link-list {
