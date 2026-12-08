@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import banner from "../assets/utd-img/banner-1.png"
+import banner from "../assets/utd-img/christmas.jsx"
+
+import { Swiper, SwiperSlide } from "swiper/react";
+import { Navigation, Pagination, Autoplay } from "swiper/modules";
+
+
 
 export const Dashboard = () => {
   const [data, setData] = useState(null);
