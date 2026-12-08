@@ -1,31 +1,55 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import banner from "../assets/utd-img/banner-1.png"
-import christmasBanner from "../assets/utd-img/christmas.jpg"
+import banner from "../assets/utd-img/banner-1.png";
+import christmasBanner from "../assets/utd-img/christmas.jpg";
 
-import { Swiper, SwiperSlide } from "swiper/react";
-import { Navigation, Pagination, Autoplay } from "swiper/modules";
 
 export const Dashboard = () => {
-  const [data, setData] = useState(null);
+  const banners = [banner, christmasBanner];
+  const [currentIndex, setCurrentIndex] = useState(0);
 
-  useEffect(() => {
-    axios
-      .get("http://127.0.0.1:8000/api/dashboard/")
-      .then((response) => {
-        setData(response.data);
-      })
+  const nextSlide = () => {
+    setCurrentIndex((prev) => (prev + 1) % banners.length);
+  };
 
-      .catch((error) => {
-        console.log(error);
-      });
-  }, []);
+  const prevSlide = () => {
+    setCurrentIndex((prev) => (prev - 1 + banners.length) % banners.length);
+  };
 
-  return <div className="flex overflow-x-auto snap-x snap-mandatory">
-    <img className="w-full shrink-0 snap-center" src={banner} alt="utd-banner" />
-    <img className="w-full shrink-0 snap-center" src={christmasBanner} alt="utd-banner" />
+  // useEffect(() => {
+  //   axios
+  //     .get("http://127.0.0.1:8000/api/dashboard/")
+  //     .then((response) => {
+  //       setData(response.data);
+  //     })
 
-  </div>;
+  //     .catch((error) => {
+  //       console.log(error);
+  //     });
+  // }, []);
+
+  return (
+    <div className="flex overflow-x-auto snap-x snap-mandatory">
+      <img
+        className="w-full shrink-0 snap-center"
+        src={banner[currentIndex]}
+        alt="utd-banner"
+      />
+      <button
+        onClick={prevSlide}
+        className="absolute left-4 top-1/2 bg-white p-3 rounded-full"
+      >
+        ❮
+      </button>
+
+      <button
+        onClick={nextSlide}
+        className="absolute right-4 top-1/2 bg-white p-3 rounded-full"
+      >
+        ❯
+      </button>
+    </div>
+  );
 };
 
 {
