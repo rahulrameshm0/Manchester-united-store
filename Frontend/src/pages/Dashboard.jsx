@@ -37,14 +37,14 @@ export const Dashboard = () => {
       />
       <button
         onClick={prevSlide}
-        className="absolute left-4 top-1/2 bg-white p-3 rounded-full"
+        className="absolute left-4 top-2/5 p-3 rounded-full"
       >
         ❮
       </button>
 
       <button
         onClick={nextSlide}
-        className="absolute right-4 top-1/2 bg-white p-3 rounded-full"
+        className="absolute right-4 top-2/5 p-3 rounded-full"
       >
         ❯
       </button>
