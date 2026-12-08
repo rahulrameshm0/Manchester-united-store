@@ -31,8 +31,8 @@ export const Dashboard = () => {
   return (
     <div className="flex overflow-x-auto snap-x snap-mandatory">
       <img
-        className="w-full shrink-0 snap-center"
-        src={banner[currentIndex]}
+        className="w-full w-full h-auto animate-slide"
+        src={banners[currentIndex]}
         alt="utd-banner"
       />
       <button
