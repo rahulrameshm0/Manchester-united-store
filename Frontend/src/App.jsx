@@ -11,7 +11,7 @@ function App() {
         <Navbar />
         <Routes></Routes>
       </BrowserRouter>
-      
+
       <Dashboard />
     </div>
   );

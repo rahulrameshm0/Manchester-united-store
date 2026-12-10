@@ -3,7 +3,6 @@ import axios from "axios";
 import banner from "../assets/utd-img/banner-1.png";
 import christmasBanner from "../assets/utd-img/christmas.jpg";
 
-
 export const Dashboard = () => {
   const banners = [banner, christmasBanner];
   const [currentIndex, setCurrentIndex] = useState(0);
