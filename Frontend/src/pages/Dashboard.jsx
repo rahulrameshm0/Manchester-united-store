@@ -3,6 +3,8 @@ import axios from "axios";
 import banner from "../assets/utd-img/banner-1.png";
 import christmasBanner from "../assets/utd-img/christmas.jpg";
 import manchesterImg from "../assets/utd-img/img-1.png";
+import img1 from "../assets/utd-img/img-2.png";
+import img2 from "../assets/utd-img/img-3.png";
 
 export const Dashboard = () => {
   const banners = [banner, christmasBanner];
@@ -66,7 +68,7 @@ export const Dashboard = () => {
             </div>
           </div>
           <div className="card">
-            <img src={banner} className="card-img-top" alt="..." />
+            <img src={img1} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
@@ -79,7 +81,7 @@ export const Dashboard = () => {
             </div>
           </div>
           <div className="card">
-            <img src={banner} className="card-img-top" alt="..." />
+            <img src={img2} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
