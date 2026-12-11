@@ -112,26 +112,46 @@ code {
   padding: 0.2rem 0;
 }
 
+.link-list {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+
+  margin: 0;
+  padding: 0 2rem;
+  min-height: 100px;
+
+  list-style: none;
+}
+
+.link-list li {
+  display: flex;
+  align-items: center;
+}
+
+.link-list a {
+  display: flex;
+  align-items: center;
+
+  text-decoration: none;
+  color: #f4f3ec;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
 .store-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  margin: 0;
+  line-height: 1;
+
   color: rgb(246, 69, 69);
   text-transform: uppercase;
   font-weight: 700;
   font-size: 1.6rem;
-}
-
-.link-list {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  justify-content: space-between;
-  padding: 0 2rem;
-  list-style: none;
-}
-
-.link-list a {
-  text-decoration: none;
-  color: #f4f3ec;
-  font-size: 1.2rem;
 }
 
 /* dashboard */

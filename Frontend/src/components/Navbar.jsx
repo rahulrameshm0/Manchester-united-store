@@ -5,10 +5,10 @@ export const Navbar = () => {
   return (
     <div className="navbar-contents">
       <div className="nav-list">
-        <ul className="link-list">
+        <ul className="link-list flex items-center">
           <li>
             <Link>
-              <h2 className="store-heading flex items-center gap-1">
+              <h2 className="store-heading m-0 flex items-center gap-1">
                 {" "}
                 <span>United</span>
                 <img src={banner} alt="utd-icon" />
