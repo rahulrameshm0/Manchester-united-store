@@ -51,7 +51,7 @@ export const Dashboard = () => {
       <div className="contains-inline">
         <div className="card-group">
           <div className="card">
-            <img src="..." className="card-img-top" alt="..." />
+            <img src={banner} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
@@ -65,7 +65,7 @@ export const Dashboard = () => {
             </div>
           </div>
           <div className="card">
-            <img src="..." className="card-img-top" alt="..." />
+            <img src={banner} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
@@ -78,7 +78,50 @@ export const Dashboard = () => {
             </div>
           </div>
           <div className="card">
-            <img src="..." className="card-img-top" alt="..." />
+            <img src={banner} className="card-img-top" alt="..." />
+            <div className="card-body">
+              <h4 className="card-title">Card title</h4>
+              <p className="card-text">
+                This is a wider card with supporting text below as a natural
+                lead-in to additional content. This card has even longer content
+                than the first to show that equal height action.
+              </p>
+              <p className="card-text">
+                <small className="fg-2">Last updated 3 mins ago</small>
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="card-group">
+          <div className="card">
+            <img src={banner} className="card-img-top" alt="..." />
+            <div className="card-body">
+              <h4 className="card-title">Card title</h4>
+              <p className="card-text">
+                This is a wider card with supporting text below as a natural
+                lead-in to additional content. This content is a little bit
+                longer.
+              </p>
+              <p className="card-text">
+                <small className="fg-2">Last updated 3 mins ago</small>
+              </p>
+            </div>
+          </div>
+          <div className="card">
+            <img src={banner} className="card-img-top" alt="..." />
+            <div className="card-body">
+              <h4 className="card-title">Card title</h4>
+              <p className="card-text">
+                This card has supporting text below as a natural lead-in to
+                additional content.
+              </p>
+              <p className="card-text">
+                <small className="fg-2">Last updated 3 mins ago</small>
+              </p>
+            </div>
+          </div>
+          <div className="card">
+            <img src={banner} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
