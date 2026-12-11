@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import axios from "axios";
 import banner from "../assets/utd-img/banner-1.png";
 import christmasBanner from "../assets/utd-img/christmas.jpg";
+import manchesterImg from "../assets/utd-img/img-1.png";
 
 export const Dashboard = () => {
   const banners = [banner, christmasBanner];
@@ -47,11 +48,11 @@ export const Dashboard = () => {
       >
         ❯
       </button>
-
+    <br />
       <div className="contains-inline">
         <div className="card-group">
           <div className="card">
-            <img src={banner} className="card-img-top" alt="..." />
+            <img src={manchesterImg} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
