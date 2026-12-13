@@ -5,6 +5,7 @@ import christmasBanner from "../assets/utd-img/christmas.jpg";
 import manchesterImg from "../assets/utd-img/img-1.png";
 import img1 from "../assets/utd-img/img-2.png";
 import img2 from "../assets/utd-img/img-3.png";
+import img4 from "../assets/utd-img/img-4.png";
 
 export const Dashboard = () => {
   const banners = [banner, christmasBanner];
@@ -97,7 +98,7 @@ export const Dashboard = () => {
         </div>
         <div className="card-group">
           <div className="card">
-            <img src={banner} className="card-img-top" alt="..." />
+            <img src={img4} className="card-img-top" alt="..." />
             <div className="card-body">
               <h4 className="card-title">Card title</h4>
               <p className="card-text">
