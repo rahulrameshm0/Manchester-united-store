@@ -50,7 +50,7 @@ export const Dashboard = () => {
       >
         ❯
       </button>
-    <br />
+      <br />
       <div className="contains-inline">
         <div className="card-group">
           <div className="card">
