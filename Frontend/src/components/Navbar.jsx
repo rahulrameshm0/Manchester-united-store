@@ -9,7 +9,6 @@ export const Navbar = () => {
           <li>
             <Link>
               <h2 className="store-heading m-0 flex items-center gap-1">
-                {" "}
                 <span>United</span>
                 <img src={banner} alt="utd-icon" />
                 <span> Store</span>
