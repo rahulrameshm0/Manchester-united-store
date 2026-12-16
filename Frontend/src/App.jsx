@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
 import { StoreProvider, useStore } from "./context/StoreContext";
+import { AuthProvider } from "./context/AuthContext";
 import { Dashboard } from "./pages/Dashboard";
 import { Jerseys } from "./pages/Jerseys";
 import { Trainingwear } from "./pages/Trainingwear";
@@ -45,35 +46,37 @@ const Toast = () => {
 
 function App() {
   return (
-    <StoreProvider>
-      <BrowserRouter>
-        <ScrollToTop />
-        <Navbar />
-        <main className="site-main">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/jerseys" element={<Jerseys />} />
-            <Route path="/trainingwear" element={<Trainingwear />} />
-            <Route path="/new-fashion" element={<NewFashion />} />
-            <Route path="/retro" element={<Retro />} />
-            <Route path="/accessories" element={<Accessories />} />
-            <Route path="/gifts" element={<Gifts />} />
-            <Route path="/auctions" element={<Auctions />} />
-            <Route path="/sale" element={<Sale />} />
-            <Route path="/product/:id" element={<Product />} />
-            <Route path="/cart" element={<Cart />} />
-            <Route path="/wishlist" element={<Wishlist />} />
-            <Route path="/account" element={<Account />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="/help" element={<Help />} />
-            <Route path="/help/:topic" element={<Help />} />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </main>
-        <Footer />
-        <Toast />
-      </BrowserRouter>
-    </StoreProvider>
+    <AuthProvider>
+      <StoreProvider>
+        <BrowserRouter>
+          <ScrollToTop />
+          <Navbar />
+          <main className="site-main">
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/jerseys" element={<Jerseys />} />
+              <Route path="/trainingwear" element={<Trainingwear />} />
+              <Route path="/new-fashion" element={<NewFashion />} />
+              <Route path="/retro" element={<Retro />} />
+              <Route path="/accessories" element={<Accessories />} />
+              <Route path="/gifts" element={<Gifts />} />
+              <Route path="/auctions" element={<Auctions />} />
+              <Route path="/sale" element={<Sale />} />
+              <Route path="/product/:id" element={<Product />} />
+              <Route path="/cart" element={<Cart />} />
+              <Route path="/wishlist" element={<Wishlist />} />
+              <Route path="/account" element={<Account />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/help/:topic" element={<Help />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </main>
+          <Footer />
+          <Toast />
+        </BrowserRouter>
+      </StoreProvider>
+    </AuthProvider>
   );
 }
 

@@ -1,7 +1,8 @@
 from django.contrib.auth import get_user_model
+from django.core.cache import cache
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.test import APITestCase
+from rest_framework.test import APIClient, APITestCase
 
 User = get_user_model()
 
@@ -10,6 +11,7 @@ PASSWORD = "Theatre0fDreams!"
 
 class AccountAPITests(APITestCase):
     def setUp(self):
+        cache.clear()
         self.user = User.objects.create_user(
             email="fan@example.com",
             password=PASSWORD,
@@ -249,3 +251,140 @@ class UserModelTests(APITestCase):
         self.assertEqual(user.email, "mixed.case@example.com")
         self.assertEqual(str(user), "mixed.case@example.com")
         self.assertEqual(user.full_name, "mixed.case")
+
+
+class SecurityHardeningTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            email="fan@example.com", password=PASSWORD, first_name="Ryan"
+        )
+
+    def login(self, email="fan@example.com", password=PASSWORD, client=None):
+        client = client or self.client
+        return client.post(
+            reverse("account-login"),
+            {"email": email, "password": password},
+            format="json",
+        )
+
+    def test_security_headers_present_on_api_responses(self):
+        response = self.client.get(
+            reverse("health-check"), HTTP_ORIGIN="http://localhost:5173"
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertIn("default-src 'none'", response["Content-Security-Policy"])
+        self.assertEqual(response["X-Content-Type-Options"], "nosniff")
+        self.assertEqual(response["X-Frame-Options"], "DENY")
+        self.assertEqual(response["Referrer-Policy"], "no-referrer")
+        self.assertIn("camera=()", response["Permissions-Policy"])
+        self.assertIn("no-store", response["Cache-Control"])
+        self.assertEqual(
+            response["Access-Control-Allow-Origin"], "http://localhost:5173"
+        )
+
+    def test_disallowed_cors_origin_is_not_echoed(self):
+        response = self.client.get(
+            reverse("health-check"), HTTP_ORIGIN="https://evil.example"
+        )
+
+        self.assertNotIn("Access-Control-Allow-Origin", response)
+
+    def test_login_lockout_after_repeated_failures(self):
+        for _ in range(4):
+            response = self.login(password="wrong-password")
+            self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+        fifth = self.login(password="wrong-password")
+        self.assertEqual(
+            fifth.status_code, status.HTTP_429_TOO_MANY_REQUESTS
+        )
+        self.assertIn("Retry-After", fifth)
+
+        locked = self.login()
+        self.assertEqual(locked.status_code, status.HTTP_429_TOO_MANY_REQUESTS)
+        self.assertNotIn("access", locked.data)
+
+    def test_successful_login_clears_failed_attempt_count(self):
+        for _ in range(4):
+            self.login(password="wrong-password")
+
+        success = self.login()
+        self.assertEqual(success.status_code, status.HTTP_200_OK)
+
+        for _ in range(4):
+            response = self.login(password="wrong-password")
+            self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_register_enforces_ten_character_minimum(self):
+        response = self.client.post(
+            reverse("account-register"),
+            {
+                "email": "new@example.com",
+                "password": "Ab1!efgh",
+                "password_confirm": "Ab1!efgh",
+            },
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("password", response.data)
+
+    def test_jwt_tokens_include_audience_and_issuer(self):
+        import jwt
+
+        tokens = self.login().data
+        payload = jwt.decode(
+            tokens["access"], options={"verify_signature": False}
+        )
+
+        self.assertEqual(payload["aud"], "united-store-api")
+        self.assertEqual(payload["iss"], "united-store-backend")
+
+    def test_old_access_token_rejected_after_password_change(self):
+        tokens = self.login().data
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {tokens['access']}"
+        )
+
+        changed = self.client.post(
+            reverse("account-change-password"),
+            {
+                "current_password": PASSWORD,
+                "new_password": "NewTheatre0fDreams!",
+                "new_password_confirm": "NewTheatre0fDreams!",
+            },
+            format="json",
+        )
+        self.assertEqual(changed.status_code, status.HTTP_200_OK)
+
+        me = self.client.get(reverse("account-me"))
+        self.assertEqual(me.status_code, status.HTTP_401_UNAUTHORIZED)
+
+    def test_logout_cannot_revoke_another_users_token(self):
+        User.objects.create_user(email="other@example.com", password=PASSWORD)
+        first_client = APIClient()
+        first_tokens = self.login(client=first_client).data
+
+        second_client = APIClient()
+        second_tokens = self.login(
+            email="other@example.com", client=second_client
+        ).data
+        second_client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {second_tokens['access']}"
+        )
+
+        attempt = second_client.post(
+            reverse("account-logout"),
+            {"refresh": first_tokens["refresh"]},
+            format="json",
+        )
+        self.assertEqual(attempt.status_code, status.HTTP_400_BAD_REQUEST)
+
+        refreshed = first_client.post(
+            reverse("token-refresh"),
+            {"refresh": first_tokens["refresh"]},
+            format="json",
+        )
+        self.assertEqual(refreshed.status_code, status.HTTP_200_OK)

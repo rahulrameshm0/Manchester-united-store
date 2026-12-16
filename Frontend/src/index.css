@@ -4243,3 +4243,684 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* =========================================================
+   Checkout & payment section
+   ========================================================= */
+
+.cart-page--checkout {
+  max-width: 1280px;
+}
+
+.payment-section {
+  margin-top: 8px;
+}
+
+.payment-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.9fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.payment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.payment-card {
+  padding: clamp(22px, 3vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background:
+    radial-gradient(520px 220px at 100% 0%, rgba(225, 25, 34, 0.11), transparent 70%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 34px 70px -46px rgba(0, 0, 0, 0.9);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.payment-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.payment-card-head .eyebrow {
+  margin-bottom: 4px;
+}
+
+.payment-card-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.payment-secure-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 7px 11px;
+  border: 1px solid rgba(53, 208, 127, 0.28);
+  border-radius: 999px;
+  background: rgba(53, 208, 127, 0.1);
+  color: var(--green);
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.payment-secure-badge ion-icon {
+  font-size: 0.95rem;
+}
+
+.payment-field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.payment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.payment-field--full {
+  grid-column: 1 / -1;
+}
+
+.payment-field .field-label em {
+  margin-left: 6px;
+  font-style: normal;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--muted-2);
+}
+
+.payment-field input,
+.payment-field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.9rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.payment-field select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 2px),
+    calc(100% - 13px) calc(50% - 2px);
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 36px;
+}
+
+.payment-field select option {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+
+.payment-field input::placeholder {
+  color: var(--muted-2);
+}
+
+.payment-field input:focus,
+.payment-field select:focus {
+  border-color: rgba(255, 46, 58, 0.55);
+  background: rgba(0, 0, 0, 0.38);
+  box-shadow: 0 0 0 3px rgba(225, 25, 34, 0.16);
+}
+
+.payment-input-icon {
+  position: relative;
+}
+
+.payment-input-icon ion-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 1.1rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.payment-input-icon input {
+  padding-left: 42px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.payment-method-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.payment-method {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+
+.payment-method.is-active {
+  border-color: rgba(255, 46, 58, 0.5);
+  background: rgba(225, 25, 34, 0.12);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(255, 46, 58, 0.12);
+}
+
+.payment-method ion-icon {
+  font-size: 1.15rem;
+  color: var(--red-soft);
+}
+
+.payment-demo-fill {
+  padding: 9px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background 0.2s ease;
+}
+
+.payment-demo-fill:hover {
+  border-color: rgba(255, 46, 58, 0.6);
+  background: rgba(225, 25, 34, 0.1);
+  color: #fff;
+}
+
+.payment-demo-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 13px 15px;
+  border: 1px solid rgba(245, 207, 74, 0.22);
+  border-radius: 14px;
+  background: rgba(245, 207, 74, 0.06);
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.payment-demo-note ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 1.02rem;
+  color: var(--gold);
+}
+
+.payment-demo-note p {
+  margin: 0;
+}
+
+.payment-demo-note strong {
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.payment-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 107, 114, 0.32);
+  border-radius: 14px;
+  background: rgba(225, 25, 34, 0.12);
+  color: #ffd7d9;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.payment-card .payment-error:first-child {
+  margin-top: 0;
+}
+
+.payment-error ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 1.02rem;
+  color: var(--red-soft);
+}
+
+.payment-submit {
+  margin-top: 20px;
+  min-height: 52px;
+}
+
+.payment-submit ion-icon {
+  font-size: 1.05rem;
+}
+
+.payment-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: payment-spin 0.75s linear infinite;
+}
+
+.payment-spinner--large {
+  width: 26px;
+  height: 26px;
+  border-color: rgba(255, 46, 58, 0.25);
+  border-top-color: var(--red-bright);
+}
+
+@keyframes payment-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.payment-summary {
+  position: sticky;
+  top: 104px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  background:
+    radial-gradient(360px 180px at 0% 0%, rgba(225, 25, 34, 0.12), transparent 70%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.02));
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.payment-summary h2 {
+  margin: 0 0 18px;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.payment-items {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+}
+
+.payment-item {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+
+.payment-item-img {
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--studio);
+}
+
+.payment-item-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.payment-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.payment-item-info strong {
+  overflow: hidden;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.payment-item-info span {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.payment-item-price {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.payment-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.payment-totals .summary-total {
+  margin-top: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.payment-assurances {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.payment-assurances li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.payment-assurances ion-icon {
+  flex-shrink: 0;
+  font-size: 0.95rem;
+  color: var(--green);
+}
+
+.payment-gate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 620px;
+  margin: 12px auto 0;
+  padding: clamp(30px, 5vw, 52px);
+  border: 1px solid var(--line);
+  border-radius: 30px;
+  background:
+    radial-gradient(520px 240px at 50% 0%, rgba(225, 25, 34, 0.18), transparent 72%),
+    linear-gradient(170deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+  text-align: center;
+  box-shadow: 0 44px 90px -54px rgba(0, 0, 0, 0.9);
+}
+
+.payment-gate-icon {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(255, 46, 58, 0.35);
+  border-radius: 50%;
+  background: rgba(225, 25, 34, 0.14);
+  color: var(--red-soft);
+  font-size: 1.7rem;
+}
+
+.payment-gate .eyebrow {
+  margin: 0 0 8px;
+}
+
+.payment-gate h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.payment-gate > p:not(.eyebrow):not(.payment-loading-text) {
+  margin: 0;
+  max-width: 44ch;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.payment-gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.payment-gate-perks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 22px;
+  margin: 24px 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.payment-gate-perks span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.payment-gate-perks ion-icon {
+  font-size: 0.98rem;
+  color: var(--green);
+}
+
+.payment-loading-text {
+  margin: 14px 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.payment-success .payment-success-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.payment-success .payment-success-card ion-icon {
+  font-size: 1.05rem;
+  color: var(--red-soft);
+}
+
+/* Account additions */
+
+.account-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.account-card-head h2 {
+  margin-bottom: 18px;
+}
+
+.account-card-head .payment-spinner {
+  border-color: rgba(255, 255, 255, 0.18);
+  border-top-color: var(--red-bright);
+}
+
+.account-empty {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.auth-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.auth-note ion-icon {
+  font-size: 0.9rem;
+  color: var(--green);
+}
+
+.status-pill--pending {
+  border-color: rgba(245, 207, 74, 0.3);
+  background: rgba(245, 207, 74, 0.12);
+  color: var(--gold);
+}
+
+.status-pill--cancelled {
+  border-color: var(--line-strong);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--muted);
+}
+
+.saved-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-cards li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+}
+
+.saved-card-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.saved-card-brand ion-icon {
+  font-size: 1.08rem;
+  color: var(--red-soft);
+}
+
+.account-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.account-security-note ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 0.95rem;
+  color: var(--green);
+}
+
+@media (max-width: 960px) {
+  .payment-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 680px) {
+  .payment-field-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-card,
+  .payment-summary {
+    border-radius: 22px;
+  }
+
+  .payment-card-head {
+    flex-direction: column;
+  }
+
+  .order-row {
+    grid-template-columns: 1fr auto;
+    gap: 6px 12px;
+  }
+
+  .order-row > div {
+    grid-column: 1 / -1;
+  }
+}

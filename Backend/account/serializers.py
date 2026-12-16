@@ -24,15 +24,30 @@ class UserSerializer(serializers.ModelSerializer):
 
 
 class RegisterSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    first_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
-    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    email = serializers.EmailField(max_length=254)
+    first_name = serializers.CharField(
+        max_length=150, required=False, allow_blank=True
+    )
+    last_name = serializers.CharField(
+        max_length=150, required=False, allow_blank=True
+    )
     password = serializers.CharField(
-        write_only=True, min_length=8, style={"input_type": "password"}
+        write_only=True,
+        min_length=10,
+        max_length=128,
+        style={"input_type": "password"},
     )
     password_confirm = serializers.CharField(
-        write_only=True, style={"input_type": "password"}
+        write_only=True,
+        max_length=128,
+        style={"input_type": "password"},
     )
+
+    def validate_first_name(self, value):
+        return value.strip()
+
+    def validate_last_name(self, value):
+        return value.strip()
 
     def validate_email(self, value):
         email = value.strip().lower()
@@ -79,18 +94,23 @@ class EmailTokenObtainPairSerializer(TokenObtainPairSerializer):
 
 
 class LogoutSerializer(serializers.Serializer):
-    refresh = serializers.CharField()
+    refresh = serializers.CharField(max_length=4096)
 
 
 class ChangePasswordSerializer(serializers.Serializer):
     current_password = serializers.CharField(
-        write_only=True, style={"input_type": "password"}
+        write_only=True, max_length=128, style={"input_type": "password"}
     )
     new_password = serializers.CharField(
-        write_only=True, min_length=8, style={"input_type": "password"}
+        write_only=True,
+        min_length=10,
+        max_length=128,
+        style={"input_type": "password"},
     )
     new_password_confirm = serializers.CharField(
-        write_only=True, style={"input_type": "password"}
+        write_only=True,
+        max_length=128,
+        style={"input_type": "password"},
     )
 
     def validate_current_password(self, value):

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import { PaymentSection } from "../components/PaymentSection";
 import { formatPrice } from "../data/products";
 import { useStore } from "../context/StoreContext";
 
@@ -16,6 +17,10 @@ export const Cart = () => {
     clearCart,
     notify,
   } = useStore();
+  const [searchParams] = useSearchParams();
+  const [checkoutOpen, setCheckoutOpen] = useState(
+    () => searchParams.get("checkout") === "1",
+  );
   const [promo, setPromo] = useState("");
   const [promoApplied, setPromoApplied] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(null);
@@ -42,29 +47,72 @@ export const Cart = () => {
     }
   };
 
-  const checkout = () => {
-    setOrderPlaced({
-      number: `UTD-${Math.floor(100000 + Math.random() * 900000)}`,
-      total,
-    });
-    clearCart();
+  const openCheckout = () => {
+    setCheckoutOpen(true);
+    window.scrollTo({ top: 0, left: 0, behavior: "smooth" });
   };
 
   if (orderPlaced) {
+    const payment = orderPlaced.payment;
     return (
-      <div className="empty-state empty-state--page">
+      <div className="empty-state empty-state--page payment-success">
         <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <p className="eyebrow">Payment complete</p>
         <h1>Thank you — order confirmed</h1>
         <p>
-          Order <strong>{orderPlaced.number}</strong> · {formatPrice(orderPlaced.total)}
+          Order <strong>{orderPlaced.order_number}</strong> ·{" "}
+          {formatPrice(Number(orderPlaced.total))}
         </p>
+        {payment && (
+          <p className="payment-success-card">
+            <ion-icon name="card-outline"></ion-icon>
+            {payment.card_brand} ending {payment.card_last4}
+          </p>
+        )}
         <p>
-          This is a demo storefront, so no payment has been taken. A confirmation
-          email would normally be on its way.
+          Your payment was processed securely. This is a demo storefront, so no
+          real payment has been taken — a confirmation email would normally be on
+          its way.
         </p>
-        <Link to="/" className="btn-utd">
-          Back to the store
-        </Link>
+        <div className="not-found-actions">
+          <Link to="/" className="btn-utd">
+            Back to the store
+          </Link>
+          <Link to="/account" className="btn-outline">
+            View your orders
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (checkoutOpen && cartItems.length > 0) {
+    return (
+      <div className="cart-page cart-page--checkout">
+        <header className="shop-header shop-header--left">
+          <p className="eyebrow">Secure checkout</p>
+          <h1 className="page-title">Payment</h1>
+          <p className="page-subtitle">
+            {cartCount} {cartCount === 1 ? "item" : "items"} · Complete your
+            delivery and payment details to place your order.
+          </p>
+        </header>
+
+        <PaymentSection
+          items={cartItems}
+          subtotal={cartSubtotal}
+          discount={discount}
+          shipping={shipping}
+          total={total}
+          promoApplied={promoApplied}
+          onBack={() => setCheckoutOpen(false)}
+          onSuccess={(paid) => {
+            clearCart();
+            setOrderPlaced(paid);
+            setCheckoutOpen(false);
+            notify(`Payment successful — order ${paid.order_number} confirmed`);
+          }}
+        />
       </div>
     );
   }
@@ -215,9 +263,13 @@ export const Cart = () => {
             </div>
             <p className="tax-note">Including VAT. Shipping calculated at checkout.</p>
 
-            <button type="button" className="btn-utd btn-utd--wide" onClick={checkout}>
-              Checkout
-              <ion-icon name="lock-closed-outline"></ion-icon>
+            <button
+              type="button"
+              className="btn-utd btn-utd--wide"
+              onClick={openCheckout}
+            >
+              Continue to payment
+              <ion-icon name="arrow-forward-outline"></ion-icon>
             </button>
 
             <div className="summary-payments">
