@@ -14,6 +14,7 @@ const SLIDES = [
     eyebrow: "25/26 Training Collection",
     title: "Built for the Theatre of Dreams",
     text: "Train like the first team in the new adidas training range.",
+    
     cta: "Shop trainingwear",
     to: "/trainingwear",
   },
@@ -33,6 +34,15 @@ const SLIDES = [
     cta: "Shop the home kit",
     to: "/jerseys",
   },
+];
+
+const TICKER_PHRASES = [
+  "Manchester United",
+  "Theatre of Dreams",
+  "Est. 1878",
+  "25/26 Official Kit",
+  "Glory Glory Man United",
+  "Red Devils",
 ];
 
 const BENEFITS = [
@@ -183,6 +193,21 @@ export const Dashboard = () => {
           ))}
         </div>
       </section>
+
+      <div className="ticker" aria-hidden="true">
+        <div className="ticker-track">
+          {[0, 1].map((group) => (
+            <div className="ticker-group" key={group}>
+              {TICKER_PHRASES.map((phrase) => (
+                <span key={`${group}-${phrase}`}>
+                  {phrase}
+                  <i className="ticker-dot" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
 
       <section className="benefits" aria-label="Why shop with us">
         {BENEFITS.map((benefit) => (
