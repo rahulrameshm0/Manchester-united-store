@@ -14,7 +14,7 @@ const SLIDES = [
     eyebrow: "25/26 Training Collection",
     title: "Built for the Theatre of Dreams",
     text: "Train like the first team in the new adidas training range.",
-    
+
     cta: "Shop trainingwear",
     to: "/trainingwear",
   },
@@ -138,7 +138,8 @@ export const Dashboard = () => {
     .sort((a, b) => b.reviews - a.reviews)
     .slice(0, 4);
   const giftIdeas = PRODUCTS.filter(
-    (product) => product.category === "Gifts" || product.category === "Accessories",
+    (product) =>
+      product.category === "Gifts" || product.category === "Accessories",
   ).slice(0, 3);
 
   return (
@@ -265,7 +266,9 @@ export const Dashboard = () => {
             <div className="promo-copy">
               <p className="eyebrow">The new home kit</p>
               <h2>This is how we rise</h2>
-              <p>Wear the 25/26 home shirt and back the team from the stands.</p>
+              <p>
+                Wear the 25/26 home shirt and back the team from the stands.
+              </p>
               <span className="text-link">
                 Shop the home kit
                 <ion-icon name="arrow-forward-outline"></ion-icon>
@@ -328,7 +331,11 @@ export const Dashboard = () => {
       </section>
 
       <section className="section">
-        <SectionHeader eyebrow="For the red in your life" title="Gift ideas" link="/gifts" />
+        <SectionHeader
+          eyebrow="For the red in your life"
+          title="Gift ideas"
+          link="/gifts"
+        />
         <div className="gift-grid">
           {giftIdeas.map((product) => (
             <Link

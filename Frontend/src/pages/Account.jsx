@@ -20,7 +20,8 @@ const formatOrderItems = (order) => {
   if (!items.length) return "No items";
   return items
     .map((item) => {
-      const size = item.size && item.size !== "One Size" ? ` · Size ${item.size}` : "";
+      const size =
+        item.size && item.size !== "One Size" ? ` · Size ${item.size}` : "";
       const qty = item.quantity > 1 ? ` ×${item.quantity}` : "";
       return `${item.name}${size}${qty}`;
     })
@@ -101,8 +102,7 @@ export const Account = () => {
   }, [user]);
 
   const ordersLoading = Boolean(user) && ordersLoadedFor !== user.id;
-  const visibleOrdersError =
-    ordersLoadedFor === user?.id ? ordersError : "";
+  const visibleOrdersError = ordersLoadedFor === user?.id ? ordersError : "";
 
   const savedCards = useMemo(() => {
     const seen = new Set();
@@ -123,8 +123,11 @@ export const Account = () => {
   }, [orders]);
 
   const afterAuth = (welcomeUser) => {
-    const firstName = (welcomeUser.first_name || welcomeUser.full_name || "there")
-      .split(" ")[0];
+    const firstName = (
+      welcomeUser.first_name ||
+      welcomeUser.full_name ||
+      "there"
+    ).split(" ")[0];
     notify(`Welcome${mode === "register" ? "" : " back"}, ${firstName}!`);
     if (redirect) {
       navigate(redirect, { replace: true });
@@ -155,7 +158,10 @@ export const Account = () => {
       afterAuth(signedIn);
     } catch (error) {
       setAuthError(
-        extractErrorMessage(error, "We couldn't sign you in. Please try again."),
+        extractErrorMessage(
+          error,
+          "We couldn't sign you in. Please try again.",
+        ),
       );
     } finally {
       setSubmitting(false);
@@ -185,7 +191,10 @@ export const Account = () => {
       afterAuth(created);
     } catch (error) {
       setAuthError(
-        extractErrorMessage(error, "We couldn't create your account. Please try again."),
+        extractErrorMessage(
+          error,
+          "We couldn't create your account. Please try again.",
+        ),
       );
     } finally {
       setSubmitting(false);
@@ -201,7 +210,10 @@ export const Account = () => {
     return (
       <div className="account-page">
         <div className="empty-state">
-          <span className="payment-spinner payment-spinner--large" aria-hidden="true" />
+          <span
+            className="payment-spinner payment-spinner--large"
+            aria-hidden="true"
+          />
           <h2>Checking your session…</h2>
         </div>
       </div>
@@ -438,7 +450,9 @@ export const Account = () => {
                   type="button"
                   className="text-link text-link--small"
                   onClick={() =>
-                    notify("Contact support to reset your password in this demo.")
+                    notify(
+                      "Contact support to reset your password in this demo.",
+                    )
                   }
                 >
                   Forgot password?

@@ -71,8 +71,8 @@ export const Cart = () => {
         )}
         <p>
           Your payment was processed securely. This is a demo storefront, so no
-          real payment has been taken — a confirmation email would normally be on
-          its way.
+          real payment has been taken — a confirmation email would normally be
+          on its way.
         </p>
         <div className="not-found-actions">
           <Link to="/" className="btn-utd">
@@ -151,7 +151,10 @@ export const Cart = () => {
 
             {cartItems.map((line) => (
               <article key={line.key} className="cart-line">
-                <Link to={`/product/${line.product.id}`} className="cart-line-img">
+                <Link
+                  to={`/product/${line.product.id}`}
+                  className="cart-line-img"
+                >
                   <img src={line.product.image} alt={line.product.name} />
                 </Link>
                 <div className="cart-line-info">
@@ -162,7 +165,9 @@ export const Cart = () => {
                     </Link>
                   </h2>
                   <p className="cart-line-meta">Size: {line.size}</p>
-                  <p className="cart-line-unit">{formatPrice(line.product.price)} each</p>
+                  <p className="cart-line-unit">
+                    {formatPrice(line.product.price)} each
+                  </p>
                 </div>
                 <div className="cart-line-actions">
                   <div className="qty-stepper">
@@ -261,7 +266,9 @@ export const Cart = () => {
               <span>Total</span>
               <strong>{formatPrice(total)}</strong>
             </div>
-            <p className="tax-note">Including VAT. Shipping calculated at checkout.</p>
+            <p className="tax-note">
+              Including VAT. Shipping calculated at checkout.
+            </p>
 
             <button
               type="button"

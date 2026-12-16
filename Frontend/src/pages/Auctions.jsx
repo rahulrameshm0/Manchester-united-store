@@ -63,8 +63,8 @@ export const Auctions = () => {
           <p className="eyebrow">Official United Auctions</p>
           <h1 className="page-title">Own a piece of history</h1>
           <p className="page-subtitle">
-            Matchworn shirts, signed memorabilia and one-off collectibles.
-            Every lot is authenticated by the club.
+            Matchworn shirts, signed memorabilia and one-off collectibles. Every
+            lot is authenticated by the club.
           </p>
         </div>
         <div className="auctions-note">
@@ -132,11 +132,7 @@ export const Auctions = () => {
                         )
                       }
                     />
-                    <button
-                      type="submit"
-                      className="btn-utd"
-                      disabled={ended}
-                    >
+                    <button type="submit" className="btn-utd" disabled={ended}>
                       Place bid
                     </button>
                   </div>
