@@ -1,0 +1,238 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { formatPrice } from "../data/products";
+import { useStore } from "../context/StoreContext";
+
+const FREE_SHIPPING_THRESHOLD = 50;
+const SHIPPING_COST = 4.99;
+
+export const Cart = () => {
+  const {
+    cartItems,
+    cartCount,
+    cartSubtotal,
+    updateQuantity,
+    removeFromCart,
+    clearCart,
+    notify,
+  } = useStore();
+  const [promo, setPromo] = useState("");
+  const [promoApplied, setPromoApplied] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(null);
+
+  const discount = promoApplied ? cartSubtotal * 0.1 : 0;
+  const shipping =
+    cartSubtotal === 0 || cartSubtotal - discount >= FREE_SHIPPING_THRESHOLD
+      ? 0
+      : SHIPPING_COST;
+  const total = Math.max(0, cartSubtotal - discount + shipping);
+  const remainingForFreeShipping = Math.max(
+    0,
+    FREE_SHIPPING_THRESHOLD - cartSubtotal,
+  );
+
+  const applyPromo = (event) => {
+    event.preventDefault();
+    if (promo.trim().toUpperCase() === "UNITED10") {
+      setPromoApplied(true);
+      notify("Promo code applied — 10% off your order");
+    } else {
+      setPromoApplied(false);
+      notify("That promo code isn't valid");
+    }
+  };
+
+  const checkout = () => {
+    setOrderPlaced({
+      number: `UTD-${Math.floor(100000 + Math.random() * 900000)}`,
+      total,
+    });
+    clearCart();
+  };
+
+  if (orderPlaced) {
+    return (
+      <div className="empty-state empty-state--page">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+        <h1>Thank you — order confirmed</h1>
+        <p>
+          Order <strong>{orderPlaced.number}</strong> · {formatPrice(orderPlaced.total)}
+        </p>
+        <p>
+          This is a demo storefront, so no payment has been taken. A confirmation
+          email would normally be on its way.
+        </p>
+        <Link to="/" className="btn-utd">
+          Back to the store
+        </Link>
+      </div>
+    );
+  }
+
+  return (
+    <div className="cart-page">
+      <header className="shop-header shop-header--left">
+        <p className="eyebrow">Your bag</p>
+        <h1 className="page-title">Shopping bag</h1>
+        <p className="page-subtitle">
+          {cartCount > 0
+            ? `${cartCount} ${cartCount === 1 ? "item" : "items"} ready to go`
+            : "Your bag is waiting"}
+        </p>
+      </header>
+
+      {cartItems.length === 0 ? (
+        <div className="empty-state">
+          <ion-icon name="bag-outline"></ion-icon>
+          <h2>Your bag is empty</h2>
+          <p>Fill it with something red — the new home kit is a good start.</p>
+          <Link to="/jerseys" className="btn-utd">
+            Shop jerseys
+          </Link>
+        </div>
+      ) : (
+        <div className="cart-layout">
+          <div className="cart-items">
+            {remainingForFreeShipping > 0 && (
+              <p className="shipping-nudge">
+                <ion-icon name="cube-outline"></ion-icon>
+                You're {formatPrice(remainingForFreeShipping)} away from free UK
+                delivery.
+              </p>
+            )}
+
+            {cartItems.map((line) => (
+              <article key={line.key} className="cart-line">
+                <Link to={`/product/${line.product.id}`} className="cart-line-img">
+                  <img src={line.product.image} alt={line.product.name} />
+                </Link>
+                <div className="cart-line-info">
+                  <p className="product-cat">{line.product.category}</p>
+                  <h2>
+                    <Link to={`/product/${line.product.id}`}>
+                      {line.product.name}
+                    </Link>
+                  </h2>
+                  <p className="cart-line-meta">Size: {line.size}</p>
+                  <p className="cart-line-unit">{formatPrice(line.product.price)} each</p>
+                </div>
+                <div className="cart-line-actions">
+                  <div className="qty-stepper">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuantity(line.key, line.quantity - 1)
+                      }
+                      aria-label="Decrease quantity"
+                    >
+                      −
+                    </button>
+                    <span>{line.quantity}</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuantity(line.key, line.quantity + 1)
+                      }
+                      aria-label="Increase quantity"
+                    >
+                      +
+                    </button>
+                  </div>
+                  <strong className="cart-line-total">
+                    {formatPrice(line.product.price * line.quantity)}
+                  </strong>
+                  <button
+                    type="button"
+                    className="remove-link"
+                    onClick={() => removeFromCart(line.key)}
+                  >
+                    Remove
+                  </button>
+                </div>
+              </article>
+            ))}
+
+            <div className="cart-items-footer">
+              <Link to="/jerseys" className="text-link">
+                <ion-icon name="arrow-back-outline"></ion-icon>
+                Continue shopping
+              </Link>
+              <button
+                type="button"
+                className="remove-link"
+                onClick={() => {
+                  clearCart();
+                  notify("Bag cleared");
+                }}
+              >
+                Clear bag
+              </button>
+            </div>
+          </div>
+
+          <aside className="cart-summary">
+            <h2>Order summary</h2>
+
+            <div className="summary-row">
+              <span>Subtotal</span>
+              <span>{formatPrice(cartSubtotal)}</span>
+            </div>
+            {promoApplied && (
+              <div className="summary-row summary-row--discount">
+                <span>Discount (UNITED10)</span>
+                <span>−{formatPrice(discount)}</span>
+              </div>
+            )}
+            <div className="summary-row">
+              <span>Delivery</span>
+              <span>{shipping === 0 ? "Free" : formatPrice(shipping)}</span>
+            </div>
+
+            <form className="promo-form" onSubmit={applyPromo}>
+              <label className="field-label" htmlFor="promo">
+                Promo code
+              </label>
+              <div>
+                <input
+                  id="promo"
+                  type="text"
+                  value={promo}
+                  placeholder="Try UNITED10"
+                  onChange={(event) => setPromo(event.target.value)}
+                />
+                <button type="submit" className="btn-outline">
+                  Apply
+                </button>
+              </div>
+              {promoApplied && (
+                <p className="promo-success">Code applied — 10% off.</p>
+              )}
+            </form>
+
+            <div className="summary-total">
+              <span>Total</span>
+              <strong>{formatPrice(total)}</strong>
+            </div>
+            <p className="tax-note">Including VAT. Shipping calculated at checkout.</p>
+
+            <button type="button" className="btn-utd btn-utd--wide" onClick={checkout}>
+              Checkout
+              <ion-icon name="lock-closed-outline"></ion-icon>
+            </button>
+
+            <div className="summary-payments">
+              <span>VISA</span>
+              <span>Mastercard</span>
+              <span>AMEX</span>
+              <span>PayPal</span>
+            </div>
+            <p className="summary-note">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              Secure checkout · Official merchandise
+            </p>
+          </aside>
+        </div>
+      )}
+    </div>
+  );
+};

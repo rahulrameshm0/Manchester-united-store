@@ -1,19 +1,51 @@
-# React + Vite
+# United Store — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React + Vite storefront for a Manchester United merchandise store. Products,
+cart, wishlist and accounts are handled in the browser with local storage, so
+the store runs without the Django backend.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev      # local dev server
+npm run build    # production build
+npm run preview  # preview the production build
+npm run lint     # eslint
+```
 
-## React Compiler
+## Pages
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+| Route              | Description                                    |
+| ------------------ | ---------------------------------------------- |
+| `/`                | Home — hero carousel, categories, new arrivals |
+| `/jerseys`         | Jerseys listing with filters and sorting       |
+| `/trainingwear`    | Trainingwear listing                           |
+| `/new-fashion`     | Lifestyle range                                |
+| `/retro`           | Retro shirts                                   |
+| `/accessories`     | Accessories                                    |
+| `/gifts`           | Gifting                                        |
+| `/auctions`        | Live auctions with countdowns and bidding      |
+| `/sale`            | Discounted products                            |
+| `/product/:id`     | Product detail, size picker, related products  |
+| `/cart`            | Bag, promo code and demo checkout              |
+| `/wishlist`        | Saved products                                 |
+| `/account`         | Demo sign in / register and order history      |
+| `/search?q=`       | Search results                                 |
+| `/help/:topic`     | Delivery, sizes, FAQs, contact and policies    |
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+## Structure
 
-## Expanding the ESLint configuration
+```
+src/
+  components/   Navbar, Footer, Shop listing, ProductCard
+  context/      StoreProvider + useStore (cart, wishlist, toasts)
+  data/         Product catalogue, categories and auctions
+  pages/        Route pages
+```
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Notes
+
+- Use promo code `UNITED10` in the bag for 10% off.
+- Checkout, sign in and bidding are demos — nothing is sent to a server.
+- Product imagery lives in `src/assets/utd-img`.
