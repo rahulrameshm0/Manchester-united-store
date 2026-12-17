@@ -16,23 +16,23 @@ npm run lint     # eslint
 
 ## Pages
 
-| Route              | Description                                    |
-| ------------------ | ---------------------------------------------- |
-| `/`                | Home — hero carousel, categories, new arrivals |
-| `/jerseys`         | Jerseys listing with filters and sorting       |
-| `/trainingwear`    | Trainingwear listing                           |
-| `/new-fashion`     | Lifestyle range                                |
-| `/retro`           | Retro shirts                                   |
-| `/accessories`     | Accessories                                    |
-| `/gifts`           | Gifting                                        |
-| `/auctions`        | Live auctions with countdowns and bidding      |
-| `/sale`            | Discounted products                            |
-| `/product/:id`     | Product detail, size picker, related products  |
-| `/cart`            | Bag, promo code and demo checkout              |
-| `/wishlist`        | Saved products                                 |
-| `/account`         | Demo sign in / register and order history      |
-| `/search?q=`       | Search results                                 |
-| `/help/:topic`     | Delivery, sizes, FAQs, contact and policies    |
+| Route           | Description                                    |
+| --------------- | ---------------------------------------------- |
+| `/`             | Home — hero carousel, categories, new arrivals |
+| `/jerseys`      | Jerseys listing with filters and sorting       |
+| `/trainingwear` | Trainingwear listing                           |
+| `/new-fashion`  | Lifestyle range                                |
+| `/retro`        | Retro shirts                                   |
+| `/accessories`  | Accessories                                    |
+| `/gifts`        | Gifting                                        |
+| `/auctions`     | Live auctions with countdowns and bidding      |
+| `/sale`         | Discounted products                            |
+| `/product/:id`  | Product detail, size picker, related products  |
+| `/cart`         | Bag, promo code and demo checkout              |
+| `/wishlist`     | Saved products                                 |
+| `/account`      | Demo sign in / register and order history      |
+| `/search?q=`    | Search results                                 |
+| `/help/:topic`  | Delivery, sizes, FAQs, contact and policies    |
 
 ## Structure
 

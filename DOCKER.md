@@ -69,21 +69,21 @@ Alternatively put the same environment variables in an `.env` file next to
 
 ## Environment variables
 
-| Variable | Image default | Notes |
-| --- | --- | --- |
-| `PORT` | `8080` | Public nginx port inside the container. |
-| `DJANGO_SECRET_KEY` | auto-generated | Strong ≥50-char key. If omitted, generated once at `/data/secret_key`. |
-| `DJANGO_SECRET_KEY_FILE` | `/data/secret_key` | Where the generated key is stored when `DJANGO_SECRET_KEY` is not set. |
-| `DJANGO_DEBUG` | `False` | Keep `False` in production. |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Comma-separated public hostnames (no `*`). |
-| `DJANGO_DB_PATH` | `/data/db.sqlite3` | SQLite database path; keep it on the `/data` volume. |
-| `TRUST_PROXY_HEADERS` | `True` | Trusts nginx/upstream `X-Forwarded-Proto` and `X-Forwarded-For`. |
-| `DJANGO_SECURE_SSL_REDIRECT` | unset → `True` | Set `False` only for plain-HTTP local testing. |
-| `DJANGO_SECURE_COOKIES` | unset → `True` | Set `False` only for plain-HTTP local testing. |
-| `CSRF_TRUSTED_ORIGINS` | CORS origins | Set to `https://your-domain` for admin login behind a proxy. |
-| `CORS_ALLOWED_ORIGINS` | local Vite origins | Only needed if the frontend is served from a different origin. |
-| `GUNICORN_WORKERS` / `GUNICORN_THREADS` / `GUNICORN_TIMEOUT` | `2` / `2` / `60` | Gunicorn tuning. SQLite works best with a small worker count. |
-| `DJANGO_SUPERUSER_EMAIL` + `DJANGO_SUPERUSER_PASSWORD` | unset | Optional; creates the admin user on startup if missing. |
+| Variable                                                     | Image default         | Notes                                                                  |
+| ------------------------------------------------------------ | --------------------- | ---------------------------------------------------------------------- |
+| `PORT`                                                       | `8080`                | Public nginx port inside the container.                                |
+| `DJANGO_SECRET_KEY`                                          | auto-generated        | Strong ≥50-char key. If omitted, generated once at `/data/secret_key`. |
+| `DJANGO_SECRET_KEY_FILE`                                     | `/data/secret_key`    | Where the generated key is stored when `DJANGO_SECRET_KEY` is not set. |
+| `DJANGO_DEBUG`                                               | `False`               | Keep `False` in production.                                            |
+| `DJANGO_ALLOWED_HOSTS`                                       | `localhost,127.0.0.1` | Comma-separated public hostnames (no `*`).                             |
+| `DJANGO_DB_PATH`                                             | `/data/db.sqlite3`    | SQLite database path; keep it on the `/data` volume.                   |
+| `TRUST_PROXY_HEADERS`                                        | `True`                | Trusts nginx/upstream `X-Forwarded-Proto` and `X-Forwarded-For`.       |
+| `DJANGO_SECURE_SSL_REDIRECT`                                 | unset → `True`        | Set `False` only for plain-HTTP local testing.                         |
+| `DJANGO_SECURE_COOKIES`                                      | unset → `True`        | Set `False` only for plain-HTTP local testing.                         |
+| `CSRF_TRUSTED_ORIGINS`                                       | CORS origins          | Set to `https://your-domain` for admin login behind a proxy.           |
+| `CORS_ALLOWED_ORIGINS`                                       | local Vite origins    | Only needed if the frontend is served from a different origin.         |
+| `GUNICORN_WORKERS` / `GUNICORN_THREADS` / `GUNICORN_TIMEOUT` | `2` / `2` / `60`      | Gunicorn tuning. SQLite works best with a small worker count.          |
+| `DJANGO_SUPERUSER_EMAIL` + `DJANGO_SUPERUSER_PASSWORD`       | unset                 | Optional; creates the admin user on startup if missing.                |
 
 ## Notes
 
