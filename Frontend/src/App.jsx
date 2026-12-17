@@ -6,6 +6,7 @@ import { StoreProvider, useStore } from "./context/StoreContext";
 import { AuthProvider } from "./context/AuthContext";
 import { Dashboard } from "./pages/Dashboard";
 import { Jerseys } from "./pages/Jerseys";
+import { NewIn } from "./pages/NewIn";
 import { Trainingwear } from "./pages/Trainingwear";
 import { NewFashion } from "./pages/NewFashion";
 import { Retro } from "./pages/Retro";
@@ -54,6 +55,7 @@ function App() {
           <main className="site-main">
             <Routes>
               <Route path="/" element={<Dashboard />} />
+              <Route path="/new-in" element={<NewIn />} />
               <Route path="/jerseys" element={<Jerseys />} />
               <Route path="/trainingwear" element={<Trainingwear />} />
               <Route path="/new-fashion" element={<NewFashion />} />

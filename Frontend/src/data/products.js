@@ -1,10 +1,10 @@
-import homeShirt from "../assets/utd-img/img-1.png";
+import homeJersey from "../assets/utd-img/img-1.png";
 import trackJacket from "../assets/utd-img/img-2.png";
 import retro92 from "../assets/utd-img/img-3.png";
 import giftBox from "../assets/utd-img/img-4.png";
 import homePolo from "../assets/utd-img/img-5.png";
 import tracksuit from "../assets/utd-img/img-6.png";
-import trainingShirt from "../assets/utd-img/img-7.png";
+import trainingJersey from "../assets/utd-img/img-7.png";
 import retro99 from "../assets/utd-img/img-8.png";
 import mug from "../assets/utd-img/img-9.png";
 import christmasBall from "../assets/utd-img/christmas.jpg";
@@ -15,13 +15,13 @@ export const CATEGORIES = [
   {
     name: "Jerseys",
     slug: "jerseys",
-    image: homeShirt,
+    image: homeJersey,
     blurb: "Home, away & third kits",
   },
   {
     name: "Trainingwear",
     slug: "trainingwear",
-    image: trainingShirt,
+    image: trainingJersey,
     blurb: "Train like the first team",
   },
   {
@@ -34,7 +34,7 @@ export const CATEGORIES = [
     name: "Retro",
     slug: "retro",
     image: retro92,
-    blurb: "Iconic shirts from the archives",
+    blurb: "Iconic jerseys from the archives",
   },
   {
     name: "Accessories",
@@ -64,11 +64,11 @@ export const CATEGORIES = [
 
 export const PRODUCTS = [
   {
-    id: "home-shirt-25-26",
-    name: "Manchester United 25/26 Home Shirt",
+    id: "home-jersey-25-26",
+    name: "Manchester United 26/27 Home Jersey",
     category: "Jerseys",
     price: 85,
-    image: homeShirt,
+    image: homeJersey,
     badge: "New Season",
     isNew: true,
     rating: 4.9,
@@ -76,7 +76,7 @@ export const PRODUCTS = [
     sizes: CLOTHING_SIZES,
     colours: ["Red"],
     description:
-      "The new home shirt. Inspired by the Theatre of Dreams and engineered for matchday. Made with adidas AEROREADY technology to keep you dry from the first whistle to the last.",
+      "The new home jersey. Inspired by the Theatre of Dreams and engineered for matchday. Made with adidas AEROREADY technology to keep you dry from the first whistle to the last.",
     details: [
       "adidas AEROREADY moisture-wicking fabric",
       "Embroidered club crest and adidas logo",
@@ -85,8 +85,8 @@ export const PRODUCTS = [
     ],
   },
   {
-    id: "home-shirt-womens",
-    name: "Manchester United 25/26 Home Shirt – Women's",
+    id: "home-jersey-womens",
+    name: "Manchester United 26/27 Home Jersey – Women's",
     category: "Jerseys",
     price: 85,
     image: homePolo,
@@ -97,7 +97,7 @@ export const PRODUCTS = [
     sizes: ["XS", "S", "M", "L", "XL"],
     colours: ["Red"],
     description:
-      "A tailored cut of the 25/26 home shirt, built for comfort in the stands or on the pitch. Finished with the Snapdragon front-of-shirt partner and the club crest.",
+      "A tailored cut of the 26/27 home jersey, built for comfort in the stands or on the pitch. Finished with the Snapdragon front-of-jersey partner and the club crest.",
     details: [
       "Slim, contoured women's fit",
       "adidas AEROREADY technology",
@@ -106,19 +106,19 @@ export const PRODUCTS = [
     ],
   },
   {
-    id: "home-shirt-junior",
-    name: "Manchester United 25/26 Home Shirt – Juniors",
+    id: "home-jersey-junior",
+    name: "Manchester United 26/27 Home Jersey – Juniors",
     category: "Jerseys",
     price: 60,
     oldPrice: 70,
-    image: homeShirt,
+    image: homeJersey,
     badge: "Kids",
     rating: 4.9,
     reviews: 143,
     sizes: ["7-8Y", "9-10Y", "11-12Y", "13-14Y"],
     colours: ["Red"],
     description:
-      "Let the next generation wear the badge. A junior cut of the 25/26 home shirt with a comfortable, easy-wearing fit.",
+      "Let the next generation wear the badge. A junior cut of the 26/27 home jersey with a comfortable, easy-wearing fit.",
     details: [
       "Junior fit with room to move",
       "adidas AEROREADY technology",
@@ -127,12 +127,12 @@ export const PRODUCTS = [
     ],
   },
   {
-    id: "training-shirt-25-26",
-    name: "Manchester United 25/26 Training Shirt",
+    id: "training-jersey-25-26",
+    name: "Manchester United 26/27 Training Jersey",
     category: "Trainingwear",
     price: 50,
     oldPrice: 65,
-    image: trainingShirt,
+    image: trainingJersey,
     badge: "Sale",
     isNew: true,
     rating: 4.7,
@@ -274,7 +274,7 @@ export const PRODUCTS = [
   },
   {
     id: "retro-1992-home",
-    name: "Manchester United 1992–94 Home Shirt",
+    name: "Manchester United 1992–94 Home Jersey",
     category: "Retro",
     price: 80,
     image: retro92,
@@ -284,9 +284,9 @@ export const PRODUCTS = [
     sizes: CLOTHING_SIZES,
     colours: ["Red"],
     description:
-      "The shirt of the inaugural Premier League era. Sharp sponsor, lace collar and the classic adidas Equipment look – a genuine piece of United history.",
+      "The jersey of the inaugural Premier League era. Sharp sponsor, lace collar and the classic adidas Equipment look – a genuine piece of United history.",
     details: [
-      "Faithful reproduction of the 1992–94 home shirt",
+      "Faithful reproduction of the 1992–94 home jersey",
       "Embroidered crest and adidas Originals logo",
       "Lace-up collar",
       "Regular fit",
@@ -294,7 +294,7 @@ export const PRODUCTS = [
   },
   {
     id: "retro-1998-home",
-    name: "Manchester United 1998–99 Home Shirt",
+    name: "Manchester United 1998–99 Home Jersey",
     category: "Retro",
     price: 90,
     image: retro99,
@@ -306,7 +306,7 @@ export const PRODUCTS = [
     description:
       "Worn on the way to the Treble. Umbro branding, Sharp sponsor and the Champions League embroidery – relive Barcelona '99 every time you pull it on.",
     details: [
-      "1998–99 home shirt reproduction",
+      "1998–99 home jersey reproduction",
       "Champions League embroidery",
       "Umbro branding",
       "Regular fit",
@@ -314,7 +314,7 @@ export const PRODUCTS = [
   },
   {
     id: "retro-1990-away",
-    name: "Manchester United 1990–92 Away Shirt",
+    name: "Manchester United 1990–92 Away Jersey",
     category: "Retro",
     price: 75,
     image: retro92,
@@ -326,7 +326,7 @@ export const PRODUCTS = [
     description:
       "A cult classic from the early nineties. Clean white base, blue trim and the old-school crest – limited run, so don't wait.",
     details: [
-      "1990–92 away shirt reproduction",
+      "1990–92 away jersey reproduction",
       "Embroidered crest",
       "Limited production run",
       "Regular fit",
@@ -338,7 +338,7 @@ export const PRODUCTS = [
     category: "Retro",
     price: 65,
     oldPrice: 80,
-    image: trainingShirt,
+    image: trainingJersey,
     badge: "Sale",
     rating: 4.5,
     reviews: 33,
@@ -456,8 +456,8 @@ export const PRODUCTS = [
     ],
   },
   {
-    id: "signed-1999-shirt",
-    name: "1999 Treble Winners Squad Signed Shirt",
+    id: "signed-1999-jersey",
+    name: "1999 Treble Winners Squad Signed Jersey",
     category: "Auctions",
     price: 1250,
     image: retro99,
@@ -467,7 +467,7 @@ export const PRODUCTS = [
     sizes: ["One Size"],
     colours: ["Red"],
     description:
-      "A 1998–99 home shirt signed by the Treble-winning squad. Supplied with a certificate of authenticity and a display case.",
+      "A 1998–99 home jersey signed by the Treble-winning squad. Supplied with a certificate of authenticity and a display case.",
     details: [
       "Hand-signed by the 1999 squad",
       "Certificate of authenticity included",
@@ -477,7 +477,7 @@ export const PRODUCTS = [
   },
   {
     id: "matchworn-2008",
-    name: "2008 Champions League Final Matchworn Shirt",
+    name: "2008 Champions League Final Matchworn Jersey",
     category: "Auctions",
     price: 2400,
     image: retro92,
@@ -499,8 +499,8 @@ export const PRODUCTS = [
 
 export const AUCTIONS = [
   {
-    id: "auction-treble-shirt",
-    name: "1999 Treble Winners Squad Signed Shirt",
+    id: "auction-treble-jersey",
+    name: "1999 Treble Winners Squad Signed Jersey",
     image: retro99,
     currentBid: 1250,
     bids: 34,
@@ -509,7 +509,7 @@ export const AUCTIONS = [
   },
   {
     id: "auction-2008-final",
-    name: "2008 Champions League Final Matchworn Shirt",
+    name: "2008 Champions League Final Matchworn Jersey",
     image: retro92,
     currentBid: 2400,
     bids: 21,
@@ -527,8 +527,8 @@ export const AUCTIONS = [
   },
   {
     id: "auction-team-signed",
-    name: "2025/26 Home Shirt – Team Signed",
-    image: homeShirt,
+    name: "2026/27 Home Jersey – Team Signed",
+    image: homeJersey,
     currentBid: 410,
     bids: 18,
     endsInHours: 73,

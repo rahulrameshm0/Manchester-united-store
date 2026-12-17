@@ -3,25 +3,26 @@ import { Link } from "react-router-dom";
 import banner from "../assets/utd-img/banner-1.png";
 import christmasBanner from "../assets/utd-img/christmas.jpg";
 import teamBanner from "../assets/utd-img/image.png";
-import homeShirt from "../assets/utd-img/img-1.png";
-import retroShirt from "../assets/utd-img/img-3.png";
+import homeJersey from "../assets/utd-img/img-1.png";
+import giftImg from "../assets/utd-img/img-4.png";
+import retroJersey from "../assets/utd-img/img-3.png";
 import { CATEGORIES, PRODUCTS, formatPrice } from "../data/products";
 import { ProductCard } from "../components/ProductCard";
+import { ProductRail } from "../components/ProductRail";
 
 const SLIDES = [
   {
     image: banner,
-    eyebrow: "25/26 Training Collection",
+    eyebrow: "26/27 Training Collection",
     title: "Built for the Theatre of Dreams",
     text: "Train like the first team in the new adidas training range.",
-
     cta: "Shop trainingwear",
     to: "/trainingwear",
   },
   {
     image: christmasBanner,
     eyebrow: "Christmas at United",
-    title: "Gifts for the red in your life",
+    title: "The perfect gift for every Red",
     text: "Scarves, mugs, balls and gift sets — delivered before the big day.",
     cta: "Shop gifts",
     to: "/gifts",
@@ -30,19 +31,10 @@ const SLIDES = [
     image: teamBanner,
     eyebrow: "Matchday ready",
     title: "Wear the badge. Back the team.",
-    text: "The 25/26 home shirt is here. Get yours before kick-off.",
+    text: "The 26/27 official kit is here. Get yours for matchday.",
     cta: "Shop the home kit",
     to: "/jerseys",
   },
-];
-
-const TICKER_PHRASES = [
-  "Manchester United",
-  "Theatre of Dreams",
-  "Est. 1878",
-  "25/26 Official Kit",
-  "Glory Glory Man United",
-  "Red Devils",
 ];
 
 const BENEFITS = [
@@ -68,10 +60,48 @@ const BENEFITS = [
   },
 ];
 
+const RAIL_TABS = [
+  { id: "new-in", label: "New In" },
+  { id: "Jerseys", label: "Jerseys" },
+  { id: "Trainingwear", label: "Trainingwear" },
+  { id: "Fashion", label: "Fashion" },
+  { id: "Retro", label: "Retro" },
+  { id: "Gifts", label: "Gifts" },
+];
+
+const HERO_QUICKLINKS = [
+  {
+    title: "Gifting",
+    sub: "Shop Now",
+    to: "/gifts",
+    image: giftImg,
+  },
+  {
+    title: "Kit",
+    sub: "Up to 40% Off",
+    to: "/jerseys",
+    image: homeJersey,
+  },
+  {
+    title: "New In",
+    sub: "adidas x Manchester United",
+    to: "/new-in",
+    image: retroJersey,
+  },
+];
+
+const OFFER_TABS = [
+  { id: "all", label: "Up to 40% Off" },
+  { id: "Jerseys", label: "Up to 40% Off Jerseys" },
+  { id: "Trainingwear", label: "Up to 40% Off Trainingwear" },
+  { id: "Fashion", label: "Up to 40% Off Fashion" },
+  { id: "Gifts", label: "Up to 40% Off Gifting" },
+];
+
 const SectionHeader = ({ eyebrow, title, link, linkLabel = "View all" }) => (
   <div className="section-head">
     <div>
-      <p className="eyebrow">{eyebrow}</p>
+      {eyebrow && <p className="eyebrow">{eyebrow}</p>}
       <h2 className="section-title">{title}</h2>
     </div>
     {link && (
@@ -110,6 +140,8 @@ const useCountdown = () => {
 export const Dashboard = () => {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [activeTab, setActiveTab] = useState("new-in");
+  const [offerTab, setOfferTab] = useState("all");
   const countdown = useCountdown();
 
   const nextSlide = () => {
@@ -124,23 +156,36 @@ export const Dashboard = () => {
     if (paused) return undefined;
     const timer = setInterval(
       () => setCurrentIndex((prev) => (prev + 1) % SLIDES.length),
-      6000,
+      6500,
     );
     return () => clearInterval(timer);
   }, [paused]);
 
-  const newArrivals = PRODUCTS.filter(
-    (product) => product.isNew && product.category !== "Auctions",
-  ).slice(0, 4);
-  const favourites = PRODUCTS.filter(
-    (product) => product.category !== "Auctions" && !product.isNew,
-  )
-    .sort((a, b) => b.reviews - a.reviews)
+  const catalogue = PRODUCTS.filter((product) => product.category !== "Auctions");
+
+  const railProducts = catalogue
+    .filter((product) => {
+      if (activeTab === "new-in") return product.isNew;
+      if (activeTab === "Fashion") return product.category === "New Fashion";
+      return product.category === activeTab;
+    })
+    .slice(0, 8);
+
+  const offerProducts = catalogue
+    .filter((product) => {
+      if (!product.oldPrice) return false;
+      if (offerTab === "all") return true;
+      if (offerTab === "Fashion") return product.category === "New Fashion";
+      if (offerTab === "Gifts") return product.category === "Gifts";
+      return product.category === offerTab;
+    })
+    .slice(0, 8);
+  const giftIdeas = catalogue
+    .filter(
+      (product) =>
+        product.category === "Gifts" || product.category === "Accessories",
+    )
     .slice(0, 4);
-  const giftIdeas = PRODUCTS.filter(
-    (product) =>
-      product.category === "Gifts" || product.category === "Accessories",
-  ).slice(0, 3);
 
   return (
     <div className="home">
@@ -193,22 +238,27 @@ export const Dashboard = () => {
             />
           ))}
         </div>
-      </section>
+        <span className="hero-counter" aria-hidden="true">
+          0{currentIndex + 1} / 0{SLIDES.length}
+        </span>
 
-      <div className="ticker" aria-hidden="true">
-        <div className="ticker-track">
-          {[0, 1].map((group) => (
-            <div className="ticker-group" key={group}>
-              {TICKER_PHRASES.map((phrase) => (
-                <span key={`${group}-${phrase}`}>
-                  {phrase}
-                  <i className="ticker-dot" />
+        <div className="hero-quicklinks">
+          {HERO_QUICKLINKS.map((item) => (
+            <Link key={item.title} to={item.to} className="hero-quicklink">
+              <span className="hero-quicklink-thumb">
+                <img src={item.image} alt="" loading="lazy" />
+              </span>
+              <span className="hero-quicklink-copy">
+                <strong>{item.title}</strong>
+                <span className="hero-quicklink-sub">
+                  {item.sub}
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
                 </span>
-              ))}
-            </div>
+              </span>
+            </Link>
           ))}
         </div>
-      </div>
+      </section>
 
       <section className="benefits" aria-label="Why shop with us">
         {BENEFITS.map((benefit) => (
@@ -222,12 +272,22 @@ export const Dashboard = () => {
         ))}
       </section>
 
+      <ProductRail
+        title="Your favourite United offers"
+        link="/sale"
+        linkLabel="View all"
+        products={offerProducts}
+        tabs={OFFER_TABS}
+        activeTab={offerTab}
+        onTabChange={setOfferTab}
+        center
+      />
+
       <section className="section">
         <SectionHeader
-          eyebrow="Find your fit"
           title="Shop by category"
           link="/jerseys"
-          linkLabel="Shop all"
+          linkLabel="View all"
         />
         <div className="category-grid">
           {CATEGORIES.map((category) => (
@@ -246,43 +306,37 @@ export const Dashboard = () => {
         </div>
       </section>
 
-      <section className="section">
-        <SectionHeader
-          eyebrow="Fresh in"
-          title="New arrivals"
-          link="/jerseys"
-        />
-        <div className="product-grid">
-          {newArrivals.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
+      <ProductRail
+        title="New in: 26/27 Official Collection"
+        link="/new-in"
+        products={railProducts}
+        tabs={RAIL_TABS}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
 
       <section className="section">
-        <div className="promo-grid">
-          <Link to="/jerseys" className="promo-card promo-card--red">
-            <img src={homeShirt} alt="Manchester United 25/26 home shirt" />
+        <div className="promo-grid promo-grid--editorial">
+          <Link to="/jerseys" className="promo-card promo-card--overlay">
+            <img src={teamBanner} alt="Manchester United 26/27 home jersey" />
             <div className="promo-copy">
               <p className="eyebrow">The new home kit</p>
               <h2>This is how we rise</h2>
-              <p>
-                Wear the 25/26 home shirt and back the team from the stands.
-              </p>
+              <p>Wear the 26/27 home jersey and back the team from the stands.</p>
               <span className="text-link">
                 Shop the home kit
                 <ion-icon name="arrow-forward-outline"></ion-icon>
               </span>
             </div>
           </Link>
-          <Link to="/retro" className="promo-card promo-card--dark">
-            <img src={retroShirt} alt="Manchester United retro shirt" />
+          <Link to="/retro" className="promo-card promo-card--overlay">
+            <img src={christmasBanner} alt="Manchester United Christmas gifts" />
             <div className="promo-copy">
-              <p className="eyebrow">Icons of the past</p>
-              <h2>Retro, reissued</h2>
-              <p>Nineties classics, faithful reproductions. Limited stock.</p>
+              <p className="eyebrow">Christmas at United</p>
+              <h2>Gifts for every Red</h2>
+              <p>From matchday essentials to stocking fillers — wrapped in red.</p>
               <span className="text-link">
-                Shop retro
+                Shop gifting
                 <ion-icon name="arrow-forward-outline"></ion-icon>
               </span>
             </div>
@@ -291,16 +345,29 @@ export const Dashboard = () => {
       </section>
 
       <section className="section">
-        <SectionHeader
-          eyebrow="Fan favourites"
-          title="Most wanted this week"
-          link="/sale"
-          linkLabel="Shop sale"
-        />
-        <div className="product-grid">
-          {favourites.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
+        <div className="customise-strip">
+          <div className="customise-strip-media">
+            <img src={homeJersey} alt="Personalise your Manchester United jersey" loading="lazy" />
+          </div>
+          <div className="customise-strip-copy">
+            <p className="eyebrow">Make it yours</p>
+            <h2>Personalise your jersey</h2>
+            <p>
+              Add your name and number to the 26/27 home jersey. Printed in
+              official club lettering and delivered straight to your door.
+            </p>
+            <Link to="/jerseys" className="btn-utd btn-utd--light">
+              Personalise now
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </Link>
+          </div>
+          <img
+            className="customise-strip-retro"
+            src={retroJersey}
+            alt=""
+            aria-hidden="true"
+            loading="lazy"
+          />
         </div>
       </section>
 
@@ -312,6 +379,7 @@ export const Dashboard = () => {
             <p>Last chance to grab trainingwear and gifting at sale prices.</p>
             <Link to="/sale" className="btn-utd btn-utd--light">
               Shop the sale
+              <ion-icon name="arrow-forward-outline"></ion-icon>
             </Link>
           </div>
           <div className="countdown" aria-label="Sale countdown">
@@ -331,11 +399,7 @@ export const Dashboard = () => {
       </section>
 
       <section className="section">
-        <SectionHeader
-          eyebrow="For the red in your life"
-          title="Gift ideas"
-          link="/gifts"
-        />
+        <SectionHeader title="The Ultimate Gift for Every Red" link="/gifts" />
         <div className="gift-grid">
           {giftIdeas.map((product) => (
             <Link
@@ -343,10 +407,13 @@ export const Dashboard = () => {
               to={`/product/${product.id}`}
               className="gift-card"
             >
-              <img src={product.image} alt={product.name} loading="lazy" />
-              <div>
+              <div className="gift-card-media">
+                <img src={product.image} alt={product.name} loading="lazy" />
+              </div>
+              <div className="gift-card-body">
+                <p className="gift-card-cat">{product.category}</p>
                 <h3>{product.name}</h3>
-                <p>{formatPrice(product.price)}</p>
+                <p className="gift-card-price">{formatPrice(product.price)}</p>
               </div>
             </Link>
           ))}

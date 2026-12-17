@@ -30,16 +30,15 @@ export const ProductCard = ({ product }) => {
           <img src={product.image} alt={product.name} loading="lazy" />
         </Link>
         <div className="product-badges">
-          {product.badge && (
-            <span
-              className={`badge-pill ${
-                discount ? "badge-pill--sale" : ""
-              }`}
-            >
-              {discount ? `-${discount}%` : product.badge}
-            </span>
+          {discount > 0 ? (
+            <span className="badge-pill badge-pill--sale">-{discount}%</span>
+          ) : (
+            product.badge && <span className="badge-pill">{product.badge}</span>
           )}
-          {product.isNew && !discount && (
+          {product.isNew && discount === 0 && (
+            <span className="badge-pill badge-pill--new">New</span>
+          )}
+          {product.isNew && discount > 0 && (
             <span className="badge-pill badge-pill--new">New</span>
           )}
         </div>
@@ -64,26 +63,37 @@ export const ProductCard = ({ product }) => {
       </div>
 
       <div className="product-info">
-        <p className="product-cat">{product.category}</p>
+        <div className="product-price-row">
+          <div className="product-price">
+            {product.oldPrice && (
+              <span className="price-old">{formatPrice(product.oldPrice)}</span>
+            )}
+            <span className={product.oldPrice ? "price price--sale" : "price"}>
+              {formatPrice(product.price)}
+            </span>
+          </div>
+          <div className="product-rating" aria-label={`${product.rating} out of 5 stars`}>
+            <span className="stars" aria-hidden="true">
+              ★
+            </span>
+            <span>{product.rating.toFixed(1)}</span>
+          </div>
+        </div>
         <h3 className="product-name">
           <Link to={`/product/${product.id}`}>{product.name}</Link>
         </h3>
-        <div className="product-rating">
-          <span className="stars" aria-hidden="true">
-            {"★".repeat(Math.round(product.rating))}
-          </span>
-          <span>
-            {product.rating.toFixed(1)} ({product.reviews})
-          </span>
-        </div>
-        <div className="product-price">
-          <span className={product.oldPrice ? "price price--sale" : "price"}>
-            {formatPrice(product.price)}
-          </span>
-          {product.oldPrice && (
-            <span className="price-old">{formatPrice(product.oldPrice)}</span>
-          )}
-        </div>
+        <p className="product-cat">{product.category}</p>
+        {product.colours?.length > 0 && (
+          <div className="product-colours" aria-label={`Colours: ${product.colours.join(", ")}`}>
+            {product.colours.slice(0, 4).map((colour) => (
+              <span
+                key={colour}
+                className={`colour-dot colour-dot--${colour.toLowerCase()}`}
+                title={colour}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </article>
   );

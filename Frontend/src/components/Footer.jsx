@@ -1,94 +1,95 @@
-import { useState } from "react";
 import { Link } from "react-router-dom";
-import logo from "../assets/utd-img/utd-icon.png";
-import { useStore } from "../context/StoreContext";
 
 const FOOTER_COLUMNS = [
   {
-    title: "Shop",
+    title: "Top Categories",
     links: [
-      { label: "Jerseys", to: "/jerseys" },
-      { label: "Trainingwear", to: "/trainingwear" },
-      { label: "New Fashion", to: "/new-fashion" },
+      { label: "New In", to: "/new-in" },
+      { label: "Kits", to: "/jerseys" },
+      { label: "Training", to: "/trainingwear" },
+      { label: "Fashion", to: "/new-fashion" },
       { label: "Retro", to: "/retro" },
-      { label: "Accessories", to: "/accessories" },
       { label: "Gifts", to: "/gifts" },
+      { label: "Sale", to: "/sale" },
     ],
   },
   {
-    title: "Help",
+    title: "More Categories",
     links: [
-      { label: "Delivery & Returns", to: "/help/delivery" },
-      { label: "Size Guide", to: "/help/sizes" },
-      { label: "Track Your Order", to: "/account" },
-      { label: "Contact Us", to: "/help/contact" },
-      { label: "FAQs", to: "/help/faqs" },
-    ],
-  },
-  {
-    title: "The Club",
-    links: [
-      { label: "Manchester United", to: "/" },
+      { label: "Accessories", to: "/accessories" },
       { label: "Auctions", to: "/auctions" },
-      { label: "Membership", to: "/account" },
-      { label: "Stadium Tours", to: "/" },
-      { label: "Foundation", to: "/" },
+      { label: "My Account", to: "/account" },
+      { label: "Wishlist", to: "/wishlist" },
+    ],
+  },
+  {
+    title: "Customer Care",
+    links: [
+      { label: "Help", to: "/help" },
+      { label: "FAQs", to: "/help/faqs" },
+      { label: "Delivery & Shipping", to: "/help/delivery" },
+      { label: "Size Guide", to: "/help/sizes" },
+      { label: "Contact Us", to: "/help/contact" },
+    ],
+  },
+  {
+    title: "Explore Manchester United",
+    links: [
+      {
+        label: "Manchester United Official",
+        href: "https://www.manutd.com/",
+      },
+      { label: "Memberships", href: "https://www.manutd.com/" },
+      { label: "Tickets", href: "https://www.manutd.com/" },
+      { label: "Store Location", href: "https://www.manutd.com/" },
     ],
   },
 ];
 
+const LEGAL_LINKS = [
+  { label: "Terms", to: "/help/terms" },
+  { label: "Privacy", to: "/help/privacy" },
+  { label: "Cookies", to: "/help/cookies" },
+];
+
 export const Footer = () => {
-  const { notify } = useStore();
-  const [email, setEmail] = useState("");
-
-  const subscribe = (event) => {
-    event.preventDefault();
-    if (!email.trim()) return;
-    notify("You're on the list. Welcome to the United family!");
-    setEmail("");
-  };
-
   return (
     <footer className="site-footer">
-      <div className="footer-newsletter">
-        <div>
-          <p className="eyebrow">United direct</p>
-          <h2>Be first through the door</h2>
-          <p>
-            Early access to drops, exclusive offers and matchday updates — straight
-            to your inbox.
-          </p>
-        </div>
-        <form className="newsletter-form" onSubmit={subscribe}>
-          <label className="sr-only" htmlFor="newsletter-email">
-            Email address
-          </label>
-          <input
-            id="newsletter-email"
-            type="email"
-            required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="Your email address"
-          />
-          <button type="submit" className="btn-utd btn-utd--light">
-            Sign up
-          </button>
-        </form>
-      </div>
+      <h2 className="sr-only">Footer</h2>
 
       <div className="footer-main">
-        <div className="footer-brand">
-          <Link to="/" className="brand brand--footer">
-            <span>United</span>
-            <img src={logo} alt="" />
-            <span>Store</span>
-          </Link>
-          <p>
-            The official home of Manchester United merchandise. Wear the badge,
-            back the team.
-          </p>
-          <div className="social-links">
+        {FOOTER_COLUMNS.map((column) => (
+          <div key={column.title} className="footer-column">
+            <h3>{column.title}</h3>
+            <ul>
+              {column.links.map((link) => (
+                <li key={link.label}>
+                  {link.href ? (
+                    <a href={link.href} target="_blank" rel="noopener noreferrer">
+                      {link.label}
+                    </a>
+                  ) : (
+                    <Link to={link.to}>{link.label}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+
+      <div className="footer-meta">
+        <div className="footer-legal">
+          {LEGAL_LINKS.map((link) => (
+            <Link key={link.label} to={link.to}>
+              {link.label}
+            </Link>
+          ))}
+          <Link to="/help/faqs">Terms of Sale</Link>
+        </div>
+
+        <div className="footer-social-payments">
+          <div className="social-links" aria-label="Social media">
             <a href="https://x.com" aria-label="X">
               <ion-icon name="logo-twitter"></ion-icon>
             </a>
@@ -102,35 +103,24 @@ export const Footer = () => {
               <ion-icon name="logo-facebook"></ion-icon>
             </a>
           </div>
-        </div>
-
-        {FOOTER_COLUMNS.map((column) => (
-          <div key={column.title} className="footer-column">
-            <h3>{column.title}</h3>
-            <ul>
-              {column.links.map((link) => (
-                <li key={link.label}>
-                  <Link to={link.to}>{link.label}</Link>
-                </li>
-              ))}
-            </ul>
+          <div className="payment-badges" aria-label="Payment methods">
+            <span>VISA</span>
+            <span>Mastercard</span>
+            <span>AMEX</span>
+            <span>PayPal</span>
           </div>
-        ))}
+        </div>
       </div>
 
       <div className="footer-bottom">
-        <p>© {new Date().getFullYear()} United Store. Demo storefront project.</p>
-        <div className="footer-legal">
-          <Link to="/help/terms">Terms</Link>
-          <Link to="/help/privacy">Privacy</Link>
-          <Link to="/help/cookies">Cookies</Link>
-        </div>
-        <div className="payment-badges" aria-label="Payment methods">
-          <span>VISA</span>
-          <span>Mastercard</span>
-          <span>AMEX</span>
-          <span>PayPal</span>
-        </div>
+        <img
+          src="/img/logo-trident.svg"
+          alt=""
+          width="44"
+          height="45"
+          className="footer-trident"
+        />
+        <p>© {new Date().getFullYear()} Manchester United. All rights reserved.</p>
       </div>
     </footer>
   );

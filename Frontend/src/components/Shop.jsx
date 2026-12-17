@@ -25,6 +25,7 @@ export const Shop = ({
   category,
   searchQuery = "",
   saleOnly = false,
+  newOnly = false,
 }) => {
   const [priceRange, setPriceRange] = useState("all");
   const [size, setSize] = useState("all");
@@ -40,6 +41,9 @@ export const Shop = ({
     if (saleOnly) {
       items = items.filter((product) => product.oldPrice);
     }
+    if (newOnly) {
+      items = items.filter((product) => product.isNew);
+    }
     if (searchQuery) {
       const query = searchQuery.toLowerCase();
       items = items.filter((product) =>
@@ -49,7 +53,7 @@ export const Shop = ({
       );
     }
     return items;
-  }, [category, searchQuery, saleOnly]);
+  }, [category, searchQuery, saleOnly, newOnly]);
 
   const availableSizes = useMemo(
     () => [...new Set(catalogue.flatMap((product) => product.sizes))],
