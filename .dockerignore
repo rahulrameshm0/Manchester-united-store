@@ -1,0 +1,24 @@
+.git
+.gitignore
+.dist
+.vscode
+**/.DS_Store
+**/__pycache__
+**/*.py[cod]
+**/.pytest_cache
+
+# Local secrets and runtime data
+**/.env
+Backend/.venv
+Backend/db.sqlite3
+Backend/staticfiles
+
+# Frontend dependencies/build output are rebuilt inside the image
+Frontend/node_modules
+Frontend/dist
+Frontend/dist-ssr
+
+# Local deployment files
+docker-compose.yml
+DOCKER.md
+*.log

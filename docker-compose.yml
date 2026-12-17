@@ -1,0 +1,30 @@
+services:
+  store:
+    build:
+      context: .
+      args:
+        VITE_API_BASE_URL: /api
+    image: man-utd-store:latest
+    ports:
+      - "${STORE_PORT:-8080}:8080"
+    environment:
+      # Local HTTP smoke-test defaults. For production behind HTTPS, set
+      # DJANGO_SECURE_SSL_REDIRECT=True and DJANGO_SECURE_COOKIES=True in .env
+      # (or the shell) and set your real domain(s) below.
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-False}
+      DJANGO_SECURE_COOKIES: ${DJANGO_SECURE_COOKIES:-False}
+      TRUST_PROXY_HEADERS: ${TRUST_PROXY_HEADERS:-True}
+      # Optional production settings passed through from the environment/.env.
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+      # Optional: seed an admin user on first start (use a strong password).
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
+    volumes:
+      - store_data:/data
+    restart: unless-stopped
+
+volumes:
+  store_data:
