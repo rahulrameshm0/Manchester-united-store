@@ -7,7 +7,6 @@ import homeJersey from "../assets/utd-img/img-1.png";
 import giftImg from "../assets/utd-img/img-4.png";
 import retroJersey from "../assets/utd-img/img-3.png";
 import { CATEGORIES, PRODUCTS, formatPrice } from "../data/products";
-import { ProductCard } from "../components/ProductCard";
 import { ProductRail } from "../components/ProductRail";
 
 const SLIDES = [
