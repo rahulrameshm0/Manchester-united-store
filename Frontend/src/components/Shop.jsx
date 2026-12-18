@@ -14,9 +14,16 @@ const SORTS = [
   { id: "featured", label: "Featured" },
   { id: "price-asc", label: "Price: low to high" },
   { id: "price-desc", label: "Price: high to low" },
+  { id: "discount", label: "Biggest discount" },
+  { id: "reviews", label: "Most reviewed" },
   { id: "rating", label: "Top rated" },
   { id: "newest", label: "Newest" },
 ];
+
+const discountPercent = (product) =>
+  product.oldPrice
+    ? 1 - product.price / product.oldPrice
+    : 0;
 
 export const Shop = ({
   eyebrow = "Official Store",
@@ -29,6 +36,7 @@ export const Shop = ({
 }) => {
   const [priceRange, setPriceRange] = useState("all");
   const [size, setSize] = useState("all");
+  const [colour, setColour] = useState("all");
   const [onSale, setOnSale] = useState(saleOnly);
   const [sort, setSort] = useState("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -60,6 +68,11 @@ export const Shop = ({
     [catalogue],
   );
 
+  const availableColours = useMemo(
+    () => [...new Set(catalogue.flatMap((product) => product.colours || []))],
+    [catalogue],
+  );
+
   const products = useMemo(() => {
     const range = PRICE_RANGES.find((item) => item.id === priceRange);
     let items = catalogue.filter((product) => {
@@ -68,8 +81,10 @@ export const Shop = ({
         range.id === "all" ||
         (product.price >= range.min && product.price < range.max);
       const matchesSize = size === "all" || product.sizes.includes(size);
+      const matchesColour =
+        colour === "all" || (product.colours || []).includes(colour);
       const matchesSale = !onSale || Boolean(product.oldPrice);
-      return inRange && matchesSize && matchesSale;
+      return inRange && matchesSize && matchesColour && matchesSale;
     });
 
     switch (sort) {
@@ -78,6 +93,14 @@ export const Shop = ({
         break;
       case "price-desc":
         items = [...items].sort((a, b) => b.price - a.price);
+        break;
+      case "discount":
+        items = [...items].sort(
+          (a, b) => discountPercent(b) - discountPercent(a),
+        );
+        break;
+      case "reviews":
+        items = [...items].sort((a, b) => b.reviews - a.reviews);
         break;
       case "rating":
         items = [...items].sort((a, b) => b.rating - a.rating);
@@ -91,13 +114,21 @@ export const Shop = ({
         break;
     }
     return items;
-  }, [catalogue, priceRange, size, onSale, sort]);
+  }, [catalogue, priceRange, size, colour, onSale, sort]);
 
-  const hasFilters = priceRange !== "all" || size !== "all" || (onSale && !saleOnly);
+  const activeFilterCount = [
+    priceRange !== "all",
+    size !== "all",
+    colour !== "all",
+    onSale && !saleOnly,
+  ].filter(Boolean).length;
+
+  const hasFilters = activeFilterCount > 0;
 
   const resetFilters = () => {
     setPriceRange("all");
     setSize("all");
+    setColour("all");
     setOnSale(false);
   };
 
@@ -122,7 +153,7 @@ export const Shop = ({
             aria-expanded={filtersOpen}
           >
             <ion-icon name="options-outline"></ion-icon>
-            Filters
+            Filters{activeFilterCount > 0 ? ` (${activeFilterCount})` : ""}
           </button>
           <label className="sort-control">
             <span>Sort</span>
@@ -189,6 +220,38 @@ export const Shop = ({
               ))}
             </div>
           </fieldset>
+
+          {availableColours.length > 1 && (
+            <fieldset className="filter-group">
+              <legend>Colour</legend>
+              <div className="size-chips">
+                <button
+                  type="button"
+                  className={`size-chip ${colour === "all" ? "is-active" : ""}`}
+                  onClick={() => setColour("all")}
+                >
+                  All
+                </button>
+                {availableColours.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    className={`size-chip colour-chip ${
+                      colour === option ? "is-active" : ""
+                    }`}
+                    onClick={() => setColour(option)}
+                    aria-pressed={colour === option}
+                  >
+                    <span
+                      className={`colour-dot colour-dot--${option.toLowerCase()}`}
+                      aria-hidden="true"
+                    />
+                    {option}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
 
           {!saleOnly && (
             <fieldset className="filter-group">

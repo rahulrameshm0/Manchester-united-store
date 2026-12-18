@@ -6,8 +6,9 @@ import teamBanner from "../assets/utd-img/image.png";
 import homeJersey from "../assets/utd-img/img-1.png";
 import giftImg from "../assets/utd-img/img-4.png";
 import retroJersey from "../assets/utd-img/img-3.png";
-import { CATEGORIES, PRODUCTS, formatPrice } from "../data/products";
+import { CATEGORIES, PRODUCTS, findProduct, formatPrice } from "../data/products";
 import { ProductRail } from "../components/ProductRail";
+import { useStore } from "../context/StoreContext";
 
 const SLIDES = [
   {
@@ -137,6 +138,7 @@ const useCountdown = () => {
 };
 
 export const Dashboard = () => {
+  const { recentlyViewed } = useStore();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("new-in");
@@ -185,6 +187,7 @@ export const Dashboard = () => {
         product.category === "Gifts" || product.category === "Accessories",
     )
     .slice(0, 4);
+  const recentProducts = recentlyViewed.map(findProduct).filter(Boolean);
 
   return (
     <div className="home">
@@ -313,6 +316,15 @@ export const Dashboard = () => {
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
+
+      {recentProducts.length > 0 && (
+        <ProductRail
+          title="Pick up where you left off"
+          link="/new-in"
+          linkLabel="Discover more"
+          products={recentProducts}
+        />
+      )}
 
       <section className="section">
         <div className="promo-grid promo-grid--editorial">

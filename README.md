@@ -6,7 +6,7 @@ Browse jerseys, trainingwear, retro shirts, accessories and gifts; manage a bag 
 
 ## Features
 
-- **Storefront**: home page, product listings with filters/sorting, product detail, search, wishlist, cart, auctions, sale, gifting and help pages.
+- **Storefront**: home page with recently-viewed rail, product listings with price/size/colour filters and sorting, product detail with quick view modal, customer reviews, search, wishlist, cart with free-delivery progress, auctions, sale, gifting and help pages. 68 products across 7 categories.
 - **Accounts**: email-based registration and login, JWT access/refresh tokens with rotation and blacklisting, profile updates, password change and logout.
 - **Checkout & orders**: server-side pricing, promo code `UNITED10` (10% off), free UK delivery over £50 (otherwise £4.99), idempotent order creation, card validation and order history.
 - **Security**: login brute-force lockout, scoped rate limiting, strict security headers, JSON-only API and production hardening checks.

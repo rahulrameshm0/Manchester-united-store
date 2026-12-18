@@ -27,8 +27,8 @@ npm run lint     # eslint
 | `/gifts`        | Gifting                                        |
 | `/auctions`     | Live auctions with countdowns and bidding      |
 | `/sale`         | Discounted products                            |
-| `/product/:id`  | Product detail, size picker, related products  |
-| `/cart`         | Bag, promo code and demo checkout              |
+| `/product/:id`  | Product detail, size picker, reviews, related products |
+| `/cart`         | Bag, promo code, free-delivery progress and demo checkout |
 | `/wishlist`     | Saved products                                 |
 | `/account`      | Demo sign in / register and order history      |
 | `/search?q=`    | Search results                                 |
@@ -38,9 +38,11 @@ npm run lint     # eslint
 
 ```
 src/
-  components/   Navbar, Footer, Shop listing, ProductCard
-  context/      StoreProvider + useStore (cart, wishlist, toasts)
-  data/         Product catalogue, categories and auctions
+  components/   Navbar, Footer (newsletter), Shop listing, ProductCard,
+                QuickView modal, BackToTop
+  context/      StoreProvider + useStore (cart, wishlist, recently viewed,
+                reviews, toasts)
+  data/         Product catalogue (68 products), categories, auctions, seed reviews
   pages/        Route pages
 ```
 
@@ -49,3 +51,5 @@ src/
 - Use promo code `UNITED10` in the bag for 10% off.
 - Checkout, sign in and bidding are demos — nothing is sent to a server.
 - Product imagery lives in `src/assets/utd-img`.
+- Customer reviews and recently-viewed history are saved locally in the browser.
+- Backend prices live in `Backend/payments/catalog.py`; keep product IDs and prices in sync with `src/data/products.js`.

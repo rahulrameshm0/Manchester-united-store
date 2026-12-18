@@ -184,7 +184,11 @@ export const Navbar = () => {
     const term = query.trim().toLowerCase();
     if (!term) return PRODUCTS.slice(0, 3);
     return PRODUCTS.filter((product) =>
-      `${product.name} ${product.category}`.toLowerCase().includes(term),
+      `${product.name} ${product.category} ${product.description} ${(
+        product.colours || []
+      ).join(" ")}`
+        .toLowerCase()
+        .includes(term),
     ).slice(0, 6);
   }, [query]);
 

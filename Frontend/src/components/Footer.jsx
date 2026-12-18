@@ -1,4 +1,6 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
+import { useStore } from "../context/StoreContext";
 
 const FOOTER_COLUMNS = [
   {
@@ -53,9 +55,59 @@ const LEGAL_LINKS = [
 ];
 
 export const Footer = () => {
+  const { notify } = useStore();
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const handleSubscribe = (event) => {
+    event.preventDefault();
+    const trimmed = email.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+      notify("Please enter a valid email address");
+      return;
+    }
+    setSubscribed(true);
+    setEmail("");
+    notify("You're on the list — welcome to the United squad!");
+  };
+
   return (
     <footer className="site-footer">
       <h2 className="sr-only">Footer</h2>
+
+      <section className="footer-newsletter" aria-labelledby="newsletter-title">
+        <div>
+          <p className="eyebrow">United newsletter</p>
+          <h2 id="newsletter-title">Never miss a drop</h2>
+          <p>
+            Early access to kit launches, member offers and matchday news —
+            straight to your inbox.
+          </p>
+        </div>
+        {subscribed ? (
+          <p className="newsletter-success" role="status">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            You&apos;re subscribed. Keep an eye on your inbox.
+          </p>
+        ) : (
+          <form className="newsletter-form" onSubmit={handleSubscribe} noValidate>
+            <label className="sr-only" htmlFor="newsletter-email">
+              Email address
+            </label>
+            <input
+              id="newsletter-email"
+              type="email"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="Your email address"
+              autoComplete="email"
+            />
+            <button type="submit" className="btn-utd">
+              Subscribe
+            </button>
+          </form>
+        )}
+      </section>
 
       <div className="footer-main">
         {FOOTER_COLUMNS.map((column) => (

@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import { Navbar } from "./components/Navbar";
 import { Footer } from "./components/Footer";
+import { BackToTop } from "./components/BackToTop";
 import { StoreProvider, useStore } from "./context/StoreContext";
 import { AuthProvider } from "./context/AuthContext";
 import { Dashboard } from "./pages/Dashboard";
@@ -76,6 +77,7 @@ function App() {
           </main>
           <Footer />
           <Toast />
+          <BackToTop />
         </BrowserRouter>
       </StoreProvider>
     </AuthProvider>

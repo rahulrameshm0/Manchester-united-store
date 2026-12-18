@@ -33,11 +33,25 @@ export const StoreProvider = ({ children }) => {
   const [wishlist, setWishlist] = useState(() =>
     readStorage("utd-wishlist", []),
   );
+  const [recentlyViewed, setRecentlyViewed] = useState(() =>
+    readStorage("utd-recently-viewed", []),
+  );
+  const [reviewsByProduct, setReviewsByProduct] = useState(() =>
+    readStorage("utd-reviews", {}),
+  );
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
 
   useEffect(() => writeStorage("utd-cart", cart), [cart]);
   useEffect(() => writeStorage("utd-wishlist", wishlist), [wishlist]);
+  useEffect(
+    () => writeStorage("utd-recently-viewed", recentlyViewed),
+    [recentlyViewed],
+  );
+  useEffect(
+    () => writeStorage("utd-reviews", reviewsByProduct),
+    [reviewsByProduct],
+  );
 
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
@@ -102,6 +116,26 @@ export const StoreProvider = ({ children }) => {
     [wishlist, notify],
   );
 
+  const recordProductView = useCallback((productId) => {
+    setRecentlyViewed((current) => [
+      productId,
+      ...current.filter((id) => id !== productId),
+    ].slice(0, 8));
+  }, []);
+
+  const addReview = useCallback((productId, review) => {
+    const entry = {
+      ...review,
+      id: `review-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+      date: new Date().toISOString().slice(0, 10),
+    };
+    setReviewsByProduct((current) => ({
+      ...current,
+      [productId]: [entry, ...(current[productId] || [])],
+    }));
+    return entry;
+  }, []);
+
   const cartItems = useMemo(
     () =>
       cart
@@ -132,6 +166,8 @@ export const StoreProvider = ({ children }) => {
       cartSubtotal,
       wishlist,
       wishlistCount: wishlist.length,
+      recentlyViewed,
+      reviewsByProduct,
       toast,
       notify,
       addToCart,
@@ -139,6 +175,8 @@ export const StoreProvider = ({ children }) => {
       removeFromCart,
       clearCart,
       toggleWishlist,
+      recordProductView,
+      addReview,
     }),
     [
       cart,
@@ -146,6 +184,8 @@ export const StoreProvider = ({ children }) => {
       cartCount,
       cartSubtotal,
       wishlist,
+      recentlyViewed,
+      reviewsByProduct,
       toast,
       notify,
       addToCart,
@@ -153,6 +193,8 @@ export const StoreProvider = ({ children }) => {
       removeFromCart,
       clearCart,
       toggleWishlist,
+      recordProductView,
+      addReview,
     ],
   );
 

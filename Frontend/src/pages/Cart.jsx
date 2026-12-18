@@ -30,10 +30,15 @@ export const Cart = () => {
     cartSubtotal === 0 || cartSubtotal - discount >= FREE_SHIPPING_THRESHOLD
       ? 0
       : SHIPPING_COST;
+  const discountedSubtotal = Math.max(0, cartSubtotal - discount);
   const total = Math.max(0, cartSubtotal - discount + shipping);
   const remainingForFreeShipping = Math.max(
     0,
-    FREE_SHIPPING_THRESHOLD - cartSubtotal,
+    FREE_SHIPPING_THRESHOLD - discountedSubtotal,
+  );
+  const freeShippingProgress = Math.min(
+    100,
+    Math.round((discountedSubtotal / FREE_SHIPPING_THRESHOLD) * 100),
   );
 
   const applyPromo = (event) => {
@@ -141,13 +146,29 @@ export const Cart = () => {
       ) : (
         <div className="cart-layout">
           <div className="cart-items">
-            {remainingForFreeShipping > 0 && (
-              <p className="shipping-nudge">
-                <ion-icon name="cube-outline"></ion-icon>
-                You're {formatPrice(remainingForFreeShipping)} away from free UK
-                delivery.
-              </p>
-            )}
+            <div className="shipping-progress" aria-label="Free UK delivery progress">
+              <div className="shipping-progress-head">
+                <span>
+                  <ion-icon
+                    name={
+                      remainingForFreeShipping > 0
+                        ? "cube-outline"
+                        : "checkmark-circle-outline"
+                    }
+                  ></ion-icon>
+                  {remainingForFreeShipping > 0
+                    ? `You're ${formatPrice(remainingForFreeShipping)} away from free UK delivery`
+                    : "You've unlocked free UK delivery"}
+                </span>
+                <span>
+                  {formatPrice(Math.min(discountedSubtotal, FREE_SHIPPING_THRESHOLD))} /{" "}
+                  {formatPrice(FREE_SHIPPING_THRESHOLD)}
+                </span>
+              </div>
+              <div className="shipping-progress-track">
+                <span style={{ width: `${freeShippingProgress}%` }} />
+              </div>
+            </div>
 
             {cartItems.map((line) => (
               <article key={line.key} className="cart-line">

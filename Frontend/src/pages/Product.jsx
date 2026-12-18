@@ -1,21 +1,60 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   findProduct,
   formatPrice,
+  getProductReviews,
   getRelatedProducts,
 } from "../data/products";
 import { useStore } from "../context/StoreContext";
 import { ProductCard } from "../components/ProductCard";
+import { ProductRail } from "../components/ProductRail";
+
+const emptyReview = { name: "", rating: 5, title: "", body: "" };
+
+const formatReviewDate = (value) => {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+};
 
 export const Product = () => {
   const { id } = useParams();
+  return <ProductDetail key={id} id={id} />;
+};
+
+const ProductDetail = ({ id }) => {
   const product = findProduct(id);
-  const { addToCart, toggleWishlist, wishlist } = useStore();
+  const {
+    addToCart,
+    toggleWishlist,
+    wishlist,
+    recentlyViewed,
+    recordProductView,
+    reviewsByProduct,
+    addReview,
+    notify,
+  } = useStore();
   const [size, setSize] = useState(product?.sizes.length === 1 ? product.sizes[0] : "");
   const [quantity, setQuantity] = useState(1);
   const [error, setError] = useState("");
   const [openPanel, setOpenPanel] = useState("details");
+  const [reviewForm, setReviewForm] = useState(emptyReview);
+  const [reviewError, setReviewError] = useState("");
+
+  const productId = product?.id;
+  useEffect(() => {
+    if (productId) recordProductView(productId);
+  }, [productId, recordProductView]);
+
+  const reviews = useMemo(
+    () => (product ? getProductReviews(product.id, reviewsByProduct) : []),
+    [product, reviewsByProduct],
+  );
 
   if (!product) {
     return (
@@ -35,6 +74,12 @@ export const Product = () => {
     ? Math.round((1 - product.price / product.oldPrice) * 100)
     : 0;
   const related = getRelatedProducts(product);
+  const recentProducts = recentlyViewed
+    .filter((recentId) => recentId !== product.id)
+    .map(findProduct)
+    .filter(Boolean);
+  const totalReviews =
+    product.reviews + (reviewsByProduct[product.id]?.length || 0);
 
   const handleAdd = () => {
     if (!size) {
@@ -43,6 +88,39 @@ export const Product = () => {
     }
     addToCart(product, size, quantity);
     setError("");
+  };
+
+  const updateReviewField = (event) => {
+    const { name, value } = event.target;
+    setReviewForm((current) => ({ ...current, [name]: value }));
+  };
+
+  const handleReviewSubmit = (event) => {
+    event.preventDefault();
+    const name = reviewForm.name.trim();
+    const title = reviewForm.title.trim();
+    const body = reviewForm.body.trim();
+    if (name.length < 2) {
+      setReviewError("Please enter your name.");
+      return;
+    }
+    if (title.length < 3) {
+      setReviewError("Please add a short headline for your review.");
+      return;
+    }
+    if (body.length < 10) {
+      setReviewError("Tell us a little more — at least 10 characters.");
+      return;
+    }
+    addReview(product.id, {
+      author: name,
+      rating: Number(reviewForm.rating),
+      title,
+      body,
+    });
+    setReviewForm(emptyReview);
+    setReviewError("");
+    notify("Thanks — your review has been posted");
   };
 
   const panels = [
@@ -116,7 +194,7 @@ export const Product = () => {
               {"★".repeat(Math.round(product.rating))}
             </span>
             <span>
-              {product.rating.toFixed(1)} · {product.reviews} reviews
+              {product.rating.toFixed(1)} · {totalReviews} reviews
             </span>
           </div>
 
@@ -244,6 +322,147 @@ export const Product = () => {
         </div>
       </div>
 
+      <section className="reviews-section" aria-labelledby="reviews-title">
+        <div className="reviews-summary">
+          <p className="eyebrow">Supporter feedback</p>
+          <h2 id="reviews-title" className="section-title">
+            Reviews ({totalReviews})
+          </h2>
+          <div className="reviews-score">
+            <strong>{product.rating.toFixed(1)}</strong>
+            <div>
+              <span className="stars" aria-hidden="true">
+                {"★".repeat(Math.round(product.rating))}
+              </span>
+              <p>
+                Based on {product.reviews} verified ratings
+                {reviews.length > 0
+                  ? ` and ${reviews.length} written ${
+                      reviews.length === 1 ? "review" : "reviews"
+                    }`
+                  : ""}
+                .
+              </p>
+            </div>
+          </div>
+
+          <form className="review-form" onSubmit={handleReviewSubmit} noValidate>
+            <h3>Write a review</h3>
+            <div className="review-rating-field">
+              <span className="field-label" id="review-rating-label">
+                Your rating
+              </span>
+              <div
+                className="review-star-picker"
+                role="radiogroup"
+                aria-labelledby="review-rating-label"
+              >
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    role="radio"
+                    aria-checked={Number(reviewForm.rating) === value}
+                    aria-label={`${value} star${value === 1 ? "" : "s"}`}
+                    className={
+                      value <= Number(reviewForm.rating) ? "is-active" : ""
+                    }
+                    onClick={() =>
+                      setReviewForm((current) => ({
+                        ...current,
+                        rating: value,
+                      }))
+                    }
+                  >
+                    ★
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="review-form-row">
+              <label>
+                <span className="field-label">Name</span>
+                <input
+                  type="text"
+                  name="name"
+                  value={reviewForm.name}
+                  onChange={updateReviewField}
+                  placeholder="Your display name"
+                  maxLength={60}
+                />
+              </label>
+              <label>
+                <span className="field-label">Headline</span>
+                <input
+                  type="text"
+                  name="title"
+                  value={reviewForm.title}
+                  onChange={updateReviewField}
+                  placeholder="Sum it up in a few words"
+                  maxLength={80}
+                />
+              </label>
+            </div>
+            <label>
+              <span className="field-label">Review</span>
+              <textarea
+                name="body"
+                rows={3}
+                value={reviewForm.body}
+                onChange={updateReviewField}
+                placeholder="What did you think of the fit, quality and feel?"
+                maxLength={600}
+              />
+            </label>
+            {reviewError && (
+              <p className="field-error" role="alert">
+                {reviewError}
+              </p>
+            )}
+            <button type="submit" className="btn-utd">
+              Post review
+              <ion-icon name="send-outline"></ion-icon>
+            </button>
+          </form>
+        </div>
+
+        <div className="reviews-list">
+          {reviews.length > 0 ? (
+            reviews.map((review) => (
+              <article key={review.id} className="review-card">
+                <div className="review-card-head">
+                  <div>
+                    <strong>{review.author}</strong>
+                    <span className="review-verified">
+                      <ion-icon name="checkmark-circle"></ion-icon>
+                      Verified buyer
+                    </span>
+                  </div>
+                  <time dateTime={review.date}>{formatReviewDate(review.date)}</time>
+                </div>
+                <div
+                  className="stars"
+                  aria-label={`${review.rating} out of 5 stars`}
+                >
+                  {"★".repeat(review.rating)}
+                  <span className="stars-empty">
+                    {"★".repeat(5 - review.rating)}
+                  </span>
+                </div>
+                <h3>{review.title}</h3>
+                <p>{review.body}</p>
+              </article>
+            ))
+          ) : (
+            <div className="reviews-empty">
+              <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+              <h3>No written reviews yet</h3>
+              <p>Be the first to share your thoughts on this product.</p>
+            </div>
+          )}
+        </div>
+      </section>
+
       {related.length > 0 && (
         <section className="section section--tight">
           <div className="section-head">
@@ -265,6 +484,10 @@ export const Product = () => {
             ))}
           </div>
         </section>
+      )}
+
+      {recentProducts.length > 0 && (
+        <ProductRail title="Recently viewed" products={recentProducts} />
       )}
     </div>
   );
