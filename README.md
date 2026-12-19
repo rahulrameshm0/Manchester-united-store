@@ -10,7 +10,7 @@ Browse jerseys, trainingwear, retro shirts, accessories and gifts; manage a bag 
 - **Accounts**: email-based registration and login, JWT access/refresh tokens with rotation and blacklisting, profile updates, password change and logout.
 - **Checkout & orders**: server-side pricing, promo code `UNITED10` (10% off), free UK delivery over £50 (otherwise £4.99), idempotent order creation, card validation and order history.
 - **Store locator & Click & Collect**: searchable store finder with opening hours, directions and near-me sorting; choose free Click & Collect from a store at checkout.
-- **Payments**: card or PayPal checkout with configurable provider/methods (`PAYMENT_PROVIDER`, `PAYMENT_ENABLED_METHODS`) and tokenised saved payment methods managed in the account area.
+- **Payments**: card, PayPal or Cash on Delivery checkout with configurable provider/methods (`PAYMENT_PROVIDER`, `PAYMENT_ENABLED_METHODS`) and tokenised saved payment methods managed in the account area.
 - **Security**: login brute-force lockout, scoped rate limiting, strict security headers, JSON-only API and production hardening checks.
 - **Deployment**: single Docker image with nginx serving the built frontend and proxying `/api/` and `/admin/` to Django/Gunicorn.
 
@@ -115,7 +115,7 @@ Protected endpoints require `Authorization: Bearer <access_token>`. See [Backend
 - Test card: `4242 4242 4242 4242` — succeeds
 - Decline card: `4000 0000 0000 0002` — returns HTTP 402 and leaves the order pending
 
-Card or PayPal is accepted in the demo checkout; saved payment methods store only the card brand, last four digits and expiry (or PayPal email) plus a local token. Full card numbers and CVCs are validated in memory and never stored.
+Card, PayPal or Cash on Delivery is accepted in the demo checkout (Cash on Delivery is available for delivery orders only and marks the order as confirmed with payment due on delivery); saved payment methods store only the card brand, last four digits and expiry (or PayPal email) plus a local token. Full card numbers and CVCs are validated in memory and never stored.
 
 ## Documentation
 

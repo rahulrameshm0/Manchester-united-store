@@ -51,7 +51,7 @@ src/
 
 - Use promo code `UNITED10` for 10% off.
 - Checkout, sign in, saved payment methods and bidding are demos — no real payment is taken.
-- Checkout supports UK delivery or free Click & Collect from a store, paying by card or PayPal, or with a saved payment method managed under `/account`.
+- Checkout supports UK delivery or free Click & Collect from a store, paying by card, PayPal or Cash on Delivery (delivery only), or with a saved payment method managed under `/account`.
 - Product imagery lives in `src/assets/utd-img`.
 - Customer reviews and recently-viewed history are saved locally in the browser.
 - Backend prices live in `Backend/payments/catalog.py`; keep product IDs and prices in sync with `src/data/products.js`.

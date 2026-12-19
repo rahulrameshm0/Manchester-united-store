@@ -22,6 +22,11 @@ MAX_TOTAL_QUANTITY = 50
 MAX_SAVED_PAYMENT_METHODS = 10
 
 CARD_FIELDS = ("cardholder_name", "card_number", "exp_month", "exp_year", "cvc")
+PAYMENT_METHOD_CHOICES = (
+    ("card", "Card"),
+    ("paypal", "PayPal"),
+    ("cod", "Cash on Delivery"),
+)
 
 
 def money(value):
@@ -278,14 +283,11 @@ class CreateOrderSerializer(serializers.Serializer):
 
 
 class PaymentAttemptSerializer(serializers.Serializer):
-    """Accept either raw card details, a saved payment method, or PayPal."""
+    """Accept raw card details, a saved payment method, PayPal or COD."""
 
     saved_method_id = serializers.IntegerField(required=False, min_value=1)
     method = serializers.ChoiceField(
-        choices=(
-            SavedPaymentMethod.MethodType.CARD,
-            SavedPaymentMethod.MethodType.PAYPAL,
-        ),
+        choices=PAYMENT_METHOD_CHOICES,
         required=False,
         default=SavedPaymentMethod.MethodType.CARD,
     )
@@ -338,6 +340,14 @@ class PaymentAttemptSerializer(serializers.Serializer):
                     "Card details cannot be combined with PayPal."
                 )
             attrs["payment_method"] = SavedPaymentMethod.MethodType.PAYPAL
+            return attrs
+
+        if submitted_method == "cod":
+            if has_card_data:
+                raise serializers.ValidationError(
+                    "Card details cannot be combined with Cash on Delivery."
+                )
+            attrs["payment_method"] = "cod"
             return attrs
 
         missing = {

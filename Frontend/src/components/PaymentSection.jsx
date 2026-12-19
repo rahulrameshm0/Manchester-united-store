@@ -191,13 +191,19 @@ export const PaymentSection = ({
   const paypalEnabled = paymentMethodsMeta.some(
     (method) => method.id === "paypal" && method.enabled,
   );
+  const codEnabled = paymentMethodsMeta.some(
+    (method) => method.id === "cod" && method.enabled,
+  );
   const selectedSaved =
     savedMethods.find(
       (method) => paymentChoice === `saved:${method.id}`,
     ) || null;
-  const payingWithNewCard = paymentChoice === "new";
   const payingWithPaypal =
-    !selectedSaved && (paymentChoice === "paypal" || !payingWithNewCard);
+    !selectedSaved && paymentChoice === "paypal" && paypalEnabled;
+  const payingWithCod =
+    !selectedSaved && paymentChoice === "cod" && codEnabled && !isPickup;
+  const payingWithNewCard =
+    !selectedSaved && !payingWithPaypal && !payingWithCod;
 
   const resetPendingOrder = () => {
     if (pendingOrder) setPendingOrder(null);
@@ -213,6 +219,9 @@ export const PaymentSection = ({
   const chooseFulfilment = (next) => {
     if (next === fulfilment) return;
     setFulfilment(next);
+    if (next === "pickup" && paymentChoice === "cod") {
+      setPaymentChoice("new");
+    }
     setError("");
     resetPendingOrder();
   };
@@ -302,6 +311,8 @@ export const PaymentSection = ({
         paymentPayload = { saved_method_id: selectedSaved.id };
       } else if (payingWithPaypal) {
         paymentPayload = { method: "paypal" };
+      } else if (payingWithCod) {
+        paymentPayload = { method: "cod" };
       } else {
         paymentPayload = {
           cardholder_name: effectiveCardholder.trim(),
@@ -313,6 +324,15 @@ export const PaymentSection = ({
       }
 
       const paid = await paymentsApi.payOrder(order.orderNumber, paymentPayload);
+      const expectedStatus = payingWithCod ? "confirmed" : "paid";
+      if (paid?.status !== expectedStatus) {
+        throw new ApiError(
+          payingWithCod
+            ? "We couldn't confirm your Cash on Delivery order. Please try again."
+            : "Your payment was not completed. Please try again.",
+          0,
+        );
+      }
       setCardNumber("");
       setCvc("");
       onSuccess(paid);
@@ -727,6 +747,27 @@ export const PaymentSection = ({
                   </span>
                 </label>
               )}
+
+              {codEnabled && !isPickup && (
+                <label
+                  className={`payment-choice ${
+                    paymentChoice === "cod" ? "is-active" : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentChoice"
+                    value="cod"
+                    checked={paymentChoice === "cod"}
+                    onChange={choosePayment}
+                  />
+                  <ion-icon name="cash-outline"></ion-icon>
+                  <span className="payment-choice-copy">
+                    <strong>Cash on Delivery</strong>
+                    <small>Pay with cash when your order arrives</small>
+                  </span>
+                </label>
+              )}
             </div>
 
             {selectedSaved && (
@@ -757,6 +798,20 @@ export const PaymentSection = ({
                   <p>
                     You&apos;ll approve this payment with PayPal (demo: approved
                     instantly). No real money moves.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {payingWithCod && (
+              <div className="saved-method-panel">
+                <ion-icon name="cash-outline"></ion-icon>
+                <div>
+                  <strong>Cash on Delivery</strong>
+                  <p>
+                    Pay {formatPrice(effectiveTotal)} in cash to the courier
+                    when your order is delivered. No payment is taken online.
+                    Cash on Delivery is only available for delivery orders.
                   </p>
                 </div>
               </div>
@@ -901,7 +956,12 @@ export const PaymentSection = ({
               {submitting ? (
                 <>
                   <span className="payment-spinner" aria-hidden="true" />
-                  Processing payment…
+                  {payingWithCod ? "Placing order…" : "Processing payment…"}
+                </>
+              ) : payingWithCod ? (
+                <>
+                  <ion-icon name="cash-outline"></ion-icon>
+                  Place order · Pay {formatPrice(effectiveTotal)} on delivery
                 </>
               ) : (
                 <>

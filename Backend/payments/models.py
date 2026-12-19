@@ -10,6 +10,7 @@ class Order(models.Model):
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         PAID = "paid", "Paid"
+        CONFIRMED = "confirmed", "Confirmed"
         CANCELLED = "cancelled", "Cancelled"
 
     class Fulfilment(models.TextChoices):
@@ -82,6 +83,11 @@ class Order(models.Model):
         self.paid_at = timezone.now()
         self.save(update_fields=["status", "paid_at", "updated_at"])
 
+    def mark_confirmed(self):
+        """Confirm an order whose payment is collected on delivery."""
+        self.status = self.Status.CONFIRMED
+        self.save(update_fields=["status", "updated_at"])
+
 
 class OrderItem(models.Model):
     order = models.ForeignKey(
@@ -102,6 +108,7 @@ class Payment(models.Model):
     """Payment attempt record — stores no card numbers or CVC codes."""
 
     class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
         SUCCEEDED = "succeeded", "Succeeded"
         DECLINED = "declined", "Declined"
 

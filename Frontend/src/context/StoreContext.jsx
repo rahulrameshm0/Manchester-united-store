@@ -28,11 +28,36 @@ const writeStorage = (key, value) => {
   }
 };
 
-export const StoreProvider = ({ children }) => {
-  const [cart, setCart] = useState(() => readStorage("utd-cart", []));
-  const [wishlist, setWishlist] = useState(() =>
-    readStorage("utd-wishlist", []),
+const readCart = () => {
+  const stored = readStorage("utd-cart", []);
+  if (!Array.isArray(stored)) return [];
+  return stored.flatMap((line) => {
+    const product = line && typeof line === "object" ? findProduct(line.id) : null;
+    const quantity = Number(line?.quantity);
+    if (!product || !Number.isInteger(quantity) || quantity <= 0) return [];
+    const size = typeof line.size === "string" ? line.size : "";
+    return [
+      {
+        key: `${product.id}::${size}`,
+        id: product.id,
+        size,
+        quantity,
+      },
+    ];
+  });
+};
+
+const readWishlist = () => {
+  const stored = readStorage("utd-wishlist", []);
+  if (!Array.isArray(stored)) return [];
+  return [...new Set(stored)].filter(
+    (id) => typeof id === "string" && findProduct(id),
   );
+};
+
+export const StoreProvider = ({ children }) => {
+  const [cart, setCart] = useState(readCart);
+  const [wishlist, setWishlist] = useState(readWishlist);
   const [recentlyViewed, setRecentlyViewed] = useState(() =>
     readStorage("utd-recently-viewed", []),
   );
@@ -145,8 +170,8 @@ export const StoreProvider = ({ children }) => {
   );
 
   const cartCount = useMemo(
-    () => cart.reduce((total, line) => total + line.quantity, 0),
-    [cart],
+    () => cartItems.reduce((total, line) => total + line.quantity, 0),
+    [cartItems],
   );
 
   const cartSubtotal = useMemo(

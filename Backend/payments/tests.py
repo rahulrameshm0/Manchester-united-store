@@ -356,6 +356,65 @@ class PaymentAPITests(APITestCase):
             second.data["payment"]["transaction_id"],
         )
 
+    def test_cash_on_delivery_confirms_order_without_payment(self):
+        order_number = self.create_order().data["order_number"]
+
+        response = self.client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"method": "cod"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["status"], Order.Status.CONFIRMED)
+        self.assertIsNone(response.data["paid_at"])
+        self.assertEqual(response.data["payment"]["method"], "cod")
+        self.assertEqual(response.data["payment"]["status"], Payment.Status.PENDING)
+        self.assertIsNone(response.data["payment"]["transaction_id"])
+
+        order = Order.objects.get(order_number=order_number)
+        self.assertEqual(order.status, Order.Status.CONFIRMED)
+        self.assertIsNone(order.paid_at)
+        payment = Payment.objects.get(order=order)
+        self.assertEqual(payment.method, "cod")
+        self.assertEqual(payment.status, Payment.Status.PENDING)
+        self.assertEqual(payment.amount, Decimal("85.00"))
+
+        replay = self.client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"method": "cod"},
+            format="json",
+        )
+        self.assertEqual(replay.status_code, status.HTTP_200_OK)
+        self.assertEqual(Payment.objects.filter(order=order).count(), 1)
+
+        card_after_cod = self.pay(order_number)
+        self.assertEqual(card_after_cod.status_code, status.HTTP_409_CONFLICT)
+
+        cancelled = self.client.post(
+            reverse("order-cancel", kwargs={"order_number": order_number})
+        )
+        self.assertEqual(cancelled.status_code, status.HTTP_409_CONFLICT)
+
+    def test_cod_cannot_combine_with_card_details_or_be_disabled(self):
+        order_number = self.create_order().data["order_number"]
+        mixed = self.client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"method": "cod", **CARD},
+            format="json",
+        )
+        self.assertEqual(mixed.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Payment.objects.count(), 0)
+
+        with override_settings(PAYMENT_ENABLED_METHODS=["card", "paypal"]):
+            response = self.client.post(
+                reverse("order-pay", kwargs={"order_number": order_number}),
+                {"method": "cod"},
+                format="json",
+            )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Payment.objects.count(), 0)
+
     def test_cancel_order_and_pay_cancelled_order(self):
         order_number = self.create_order().data["order_number"]
 
@@ -723,7 +782,7 @@ class SavedPaymentMethodAPITests(APITestCase):
         default = APIClient().get(reverse("payment-methods"))
         self.assertEqual(
             [method["id"] for method in default.data["methods"]],
-            ["card", "paypal"],
+            ["card", "paypal", "cod"],
         )
         self.assertEqual(default.data["provider"], "mock")
 
@@ -851,6 +910,29 @@ class OrderFulfilmentTests(APITestCase):
         self.assertEqual(
             paid.data["pickup_store"]["name"], "Old Trafford Megastore"
         )
+
+    def test_pickup_rejects_cash_on_delivery(self):
+        response = self.create(
+            fulfilment="pickup",
+            pickup_store_id=self.store.id,
+            shipping={
+                "full_name": "Ryan Giggs",
+                "email": "fan@example.com",
+            },
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+
+        cod = self.client.post(
+            reverse("order-pay", kwargs={"order_number": response.data["order_number"]}),
+            {"method": "cod"},
+            format="json",
+        )
+        self.assertEqual(cod.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(
+            Order.objects.get(order_number=response.data["order_number"]).status,
+            Order.Status.PENDING,
+        )
+        self.assertEqual(Payment.objects.count(), 0)
 
     def test_pickup_with_promo_discounts_without_shipping(self):
         response = self.create(

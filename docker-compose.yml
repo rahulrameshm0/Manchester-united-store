@@ -24,7 +24,7 @@ services:
       DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-}
       # Payments (bundled gateway is a demo mock).
       PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-mock}
-      PAYMENT_ENABLED_METHODS: ${PAYMENT_ENABLED_METHODS:-card,paypal}
+      PAYMENT_ENABLED_METHODS: ${PAYMENT_ENABLED_METHODS:-card,paypal,cod}
     volumes:
       - store_data:/data
     restart: unless-stopped

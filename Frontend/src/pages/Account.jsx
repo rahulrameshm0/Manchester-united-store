@@ -71,6 +71,8 @@ const statusLabel = (status) => {
   switch (status) {
     case "paid":
       return "Paid";
+    case "confirmed":
+      return "Pay on delivery";
     case "cancelled":
       return "Cancelled";
     default:

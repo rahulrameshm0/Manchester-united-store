@@ -33,8 +33,13 @@ PAYMENT_METHOD_CATALOG = {
         "description": "Pay with your PayPal balance or linked account",
         "icon": "logo-paypal",
     },
+    "cod": {
+        "label": "Cash on Delivery",
+        "description": "Pay with cash when your order is delivered",
+        "icon": "cash-outline",
+    },
 }
-DEFAULT_ENABLED_METHODS = ("card", "paypal")
+DEFAULT_ENABLED_METHODS = ("card", "paypal", "cod")
 
 
 def enabled_method_ids():

@@ -261,7 +261,9 @@ SIMPLE_JWT = {
 # The bundled gateway is a demo mock. "card" and "paypal" can be toggled per
 # environment; raw card data is validated in memory and never stored.
 PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "mock")
-PAYMENT_ENABLED_METHODS = env_list("PAYMENT_ENABLED_METHODS", "card,paypal")
+PAYMENT_ENABLED_METHODS = env_list(
+    "PAYMENT_ENABLED_METHODS", "card,paypal,cod"
+)
 
 # Brute-force protection
 LOGIN_MAX_ATTEMPTS = env_int("LOGIN_MAX_ATTEMPTS", 5)

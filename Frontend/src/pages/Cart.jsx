@@ -59,23 +59,35 @@ export const Cart = () => {
 
   if (orderPlaced) {
     const payment = orderPlaced.payment;
-    const paymentLabel = payment
-      ? payment.card_last4
-        ? `${payment.card_brand} ending ${payment.card_last4}`
-        : payment.card_brand
-      : "";
+    const isCashOnDelivery =
+      payment?.method === "cod" || orderPlaced.status === "confirmed";
+    const paymentLabel = isCashOnDelivery
+      ? `Cash on Delivery · ${formatPrice(Number(orderPlaced.total))} due on delivery`
+      : payment
+        ? payment.card_last4
+          ? `${payment.card_brand} ending ${payment.card_last4}`
+          : payment.card_brand
+        : "";
     return (
       <div className="empty-state empty-state--page payment-success">
         <ion-icon name="checkmark-circle-outline"></ion-icon>
-        <p className="eyebrow">Payment complete</p>
-        <h1>Thank you — order confirmed</h1>
+        <p className="eyebrow">
+          {isCashOnDelivery ? "Order confirmed" : "Payment complete"}
+        </p>
+        <h1>
+          {isCashOnDelivery
+            ? "Order confirmed — pay cash on delivery"
+            : "Payment successful"}
+        </h1>
         <p>
           Order <strong>{orderPlaced.order_number}</strong> ·{" "}
           {formatPrice(Number(orderPlaced.total))}
         </p>
         {payment && (
           <p className="payment-success-card">
-            <ion-icon name="card-outline"></ion-icon>
+            <ion-icon
+              name={isCashOnDelivery ? "cash-outline" : "card-outline"}
+            ></ion-icon>
             {paymentLabel}
           </p>
         )}
@@ -97,9 +109,9 @@ export const Cart = () => {
           </p>
         )}
         <p>
-          Your payment was processed securely. This is a demo storefront, so no
-          real payment has been taken — a confirmation email would normally be
-          on its way.
+          {isCashOnDelivery
+            ? `Your order is confirmed. Please have ${formatPrice(Number(orderPlaced.total))} in cash ready when your order is delivered. No payment has been taken online.`
+            : "Your payment was processed securely. This is a demo storefront, so no real payment has been taken — a confirmation email would normally be on its way."}
         </p>
         <div className="not-found-actions">
           <Link to="/" className="btn-utd">
@@ -137,7 +149,11 @@ export const Cart = () => {
             clearCart();
             setOrderPlaced(paid);
             setCheckoutOpen(false);
-            notify(`Payment successful — order ${paid.order_number} confirmed`);
+            notify(
+              paid.payment?.method === "cod"
+                ? `Order ${paid.order_number} confirmed — pay cash on delivery`
+                : `Payment successful — order ${paid.order_number} confirmed`,
+            );
           }}
         />
       </div>
@@ -327,6 +343,7 @@ export const Cart = () => {
               <span>Mastercard</span>
               <span>AMEX</span>
               <span>PayPal</span>
+              <span>Cash on Delivery</span>
             </div>
             <p className="summary-note">
               <ion-icon name="shield-checkmark-outline"></ion-icon>

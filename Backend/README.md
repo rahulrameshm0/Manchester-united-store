@@ -32,7 +32,7 @@ Environment variables (see `.env.example`):
 | `JWT_REFRESH_DAYS` | `7` | Refresh token lifetime |
 | `JWT_AUDIENCE` / `JWT_ISSUER` | `united-store-api` / `united-store-backend` | Token claims |
 | `PAYMENT_PROVIDER` | `mock` | Payment gateway provider. `mock` is the bundled deterministic demo gateway; unsupported providers fail fast until an adapter is added in `payments/gateway.py` |
-| `PAYMENT_ENABLED_METHODS` | `card,paypal` | Comma-separated payment methods exposed by `/api/payments/methods/` and accepted at checkout (`card`, `paypal`) |
+| `PAYMENT_ENABLED_METHODS` | `card,paypal,cod` | Comma-separated payment methods exposed by `/api/payments/methods/` and accepted at checkout (`card`, `paypal`, `cod` for Cash on Delivery on delivery orders) |
 | `THROTTLE_*_RATE` | see `.env.example` | Per-scope DRF rate limits |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_SECONDS` | `5` / `900` | Brute-force lockout per IP + email |
 | `DJANGO_CACHE_BACKEND` / `DJANGO_CACHE_LOCATION` | LocMem | Cache for throttles and lockouts (use Redis in multi-worker production) |
@@ -135,7 +135,7 @@ caller's own orders.
 | `GET` | `/api/payments/orders/` | Bearer | List the caller's orders (newest first) |
 | `POST` | `/api/payments/orders/` | Bearer | Create a pending order (server-priced). Optional `Idempotency-Key` header |
 | `GET` | `/api/payments/orders/<order_number>/` | Bearer | Order detail with items, fulfilment/pickup store and payment summary |
-| `POST` | `/api/payments/orders/<order_number>/pay/` | Bearer | Charge the order with new card details, `method: "paypal"`, or `saved_method_id` |
+| `POST` | `/api/payments/orders/<order_number>/pay/` | Bearer | Charge the order with new card details, `method: "paypal"`, `method: "cod"` (delivery orders only), or `saved_method_id` |
 | `POST` | `/api/payments/orders/<order_number>/cancel/` | Bearer | Cancel a pending order |
 
 Orders support two fulfilment methods: `delivery` (the default, requires a

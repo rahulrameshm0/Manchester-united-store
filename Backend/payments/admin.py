@@ -26,6 +26,7 @@ class PaymentInline(admin.TabularInline):
     can_delete = False
     readonly_fields = (
         "provider",
+        "method",
         "status",
         "amount",
         "currency",
@@ -94,6 +95,7 @@ class PaymentAdmin(admin.ModelAdmin):
         "order",
         "status",
         "provider",
+        "method",
         "card_brand",
         "card_last4",
         "amount",

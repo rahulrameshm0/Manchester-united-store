@@ -154,10 +154,48 @@ class OrderPayView(APIView):
                     OrderSerializer(fresh_order(order)).data,
                     status=status.HTTP_200_OK,
                 )
+            if order.status == Order.Status.CONFIRMED:
+                if method_type == "cod":
+                    return Response(
+                        OrderSerializer(fresh_order(order)).data,
+                        status=status.HTTP_200_OK,
+                    )
+                return Response(
+                    {
+                        "detail": (
+                            "This order is already confirmed for Cash on Delivery."
+                        )
+                    },
+                    status=status.HTTP_409_CONFLICT,
+                )
             if order.status == Order.Status.CANCELLED:
                 return Response(
                     {"detail": "This order has been cancelled."},
                     status=status.HTTP_409_CONFLICT,
+                )
+
+            if method_type == "cod":
+                if order.fulfilment != Order.Fulfilment.DELIVERY:
+                    return Response(
+                        {
+                            "detail": (
+                                "Cash on Delivery is only available for delivery orders."
+                            )
+                        },
+                        status=status.HTTP_400_BAD_REQUEST,
+                    )
+                Payment.objects.create(
+                    order=order,
+                    provider="cod",
+                    method="cod",
+                    status=Payment.Status.PENDING,
+                    amount=order.total,
+                    currency=order.currency,
+                )
+                order.mark_confirmed()
+                return Response(
+                    OrderSerializer(fresh_order(order)).data,
+                    status=status.HTTP_200_OK,
                 )
 
             gateway = get_gateway()
@@ -228,9 +266,12 @@ class OrderCancelView(APIView):
                 Order.objects.select_for_update().filter(user=request.user),
                 order_number=order_number,
             )
-            if order.status == Order.Status.PAID:
+            if order.status in (
+                Order.Status.PAID,
+                Order.Status.CONFIRMED,
+            ):
                 return Response(
-                    {"detail": "Paid orders cannot be cancelled."},
+                    {"detail": "Paid or confirmed orders cannot be cancelled."},
                     status=status.HTTP_409_CONFLICT,
                 )
             if order.status == Order.Status.PENDING:
