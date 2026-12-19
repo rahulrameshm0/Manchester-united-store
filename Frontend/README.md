@@ -28,9 +28,10 @@ npm run lint     # eslint
 | `/auctions`     | Live auctions with countdowns and bidding      |
 | `/sale`         | Discounted products                            |
 | `/product/:id`  | Product detail, size picker, reviews, related products |
-| `/cart`         | Bag, promo code, free-delivery progress and demo checkout |
+| `/stores`        | Store locator, Click & Collect info, search and near-me sorting |
+| `/cart`         | Bag, promo code, free-delivery progress, Delivery / Click & Collect checkout and demo payments |
 | `/wishlist`     | Saved products                                 |
-| `/account`      | Demo sign in / register and order history      |
+| `/account`      | Demo sign in / register, order history and saved payment methods |
 | `/search?q=`    | Search results                                 |
 | `/help/:topic`  | Delivery, sizes, FAQs, contact and policies    |
 
@@ -48,8 +49,9 @@ src/
 
 ## Notes
 
-- Use promo code `UNITED10` in the bag for 10% off.
-- Checkout, sign in and bidding are demos — nothing is sent to a server.
+- Use promo code `UNITED10` for 10% off.
+- Checkout, sign in, saved payment methods and bidding are demos — no real payment is taken.
+- Checkout supports UK delivery or free Click & Collect from a store, paying by card or PayPal, or with a saved payment method managed under `/account`.
 - Product imagery lives in `src/assets/utd-img`.
 - Customer reviews and recently-viewed history are saved locally in the browser.
 - Backend prices live in `Backend/payments/catalog.py`; keep product IDs and prices in sync with `src/data/products.js`.

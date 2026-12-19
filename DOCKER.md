@@ -84,6 +84,8 @@ Alternatively put the same environment variables in an `.env` file next to
 | `CORS_ALLOWED_ORIGINS`                                       | local Vite origins    | Only needed if the frontend is served from a different origin.         |
 | `GUNICORN_WORKERS` / `GUNICORN_THREADS` / `GUNICORN_TIMEOUT` | `2` / `2` / `60`      | Gunicorn tuning. SQLite works best with a small worker count.          |
 | `DJANGO_SUPERUSER_EMAIL` + `DJANGO_SUPERUSER_PASSWORD`       | unset                 | Optional; creates the admin user on startup if missing.                |
+| `PAYMENT_PROVIDER`                                           | `mock`                | Bundled demo gateway; no real money moves.                             |
+| `PAYMENT_ENABLED_METHODS`                                    | `card,paypal`         | Methods offered at checkout (comma-separated).                         |
 
 ## Notes
 

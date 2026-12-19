@@ -9899,3 +9899,1136 @@ body {
     gap: 4px;
   }
 }
+
+/* =========================================================
+   Store locator
+   ========================================================= */
+
+.stores-page {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 48px 24px 96px;
+}
+
+.stores-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(28px, 4vw, 56px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      620px 320px at 100% 0%,
+      rgba(225, 25, 34, 0.22),
+      transparent 70%
+    ),
+    linear-gradient(
+      170deg,
+      rgba(255, 255, 255, 0.065),
+      rgba(255, 255, 255, 0.015)
+    );
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.stores-hero-copy .not-found-actions {
+  justify-content: flex-start;
+  margin-top: 26px;
+}
+
+.stores-hero-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 28px 22px;
+  border: 1px solid rgba(225, 25, 34, 0.32);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      280px 180px at 50% 0%,
+      rgba(225, 25, 34, 0.32),
+      transparent 72%
+    ),
+    rgba(0, 0, 0, 0.3);
+  text-align: center;
+}
+
+.stores-hero-panel img {
+  width: 84px;
+  height: auto;
+  opacity: 0.95;
+}
+
+.stores-hero-panel p {
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.stores-hero-panel strong {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.stores-steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 26px 0 0;
+}
+
+.store-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.028);
+}
+
+.store-step-index {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  line-height: 1;
+  color: var(--red-soft);
+}
+
+.store-step > ion-icon {
+  flex-shrink: 0;
+  font-size: 1.4rem;
+  color: var(--red-soft);
+}
+
+.store-step h2 {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+}
+
+.store-step p {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.stores-finder {
+  margin-top: clamp(32px, 5vw, 56px);
+}
+
+.stores-finder-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 16px;
+}
+
+.stores-finder-head .eyebrow {
+  margin-bottom: 8px;
+}
+
+.stores-finder-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.store-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.store-search ion-icon {
+  position: absolute;
+  left: 14px;
+  font-size: 1.1rem;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+.store-search input {
+  width: min(360px, 70vw);
+  min-height: 46px;
+  padding: 11px 16px 11px 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.store-search input::placeholder {
+  color: var(--muted-2);
+}
+
+.store-search input:focus {
+  border-color: rgba(255, 46, 58, 0.55);
+  box-shadow: 0 0 0 3px rgba(225, 25, 34, 0.16);
+}
+
+.store-near-btn {
+  min-height: 46px;
+  padding: 11px 18px;
+}
+
+.store-near-btn:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.stores-filter-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.store-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.store-filter-chip:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.store-filter-chip.is-active {
+  border-color: rgba(255, 46, 58, 0.55);
+  background: rgba(225, 25, 34, 0.15);
+  color: #fff;
+}
+
+.store-filter-chip ion-icon {
+  font-size: 1rem;
+  color: var(--red-soft);
+}
+
+.store-location-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.store-location-note ion-icon {
+  color: var(--green);
+}
+
+.store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 20px;
+}
+
+.store-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(
+      420px 200px at 100% 0%,
+      rgba(225, 25, 34, 0.12),
+      transparent 72%
+    ),
+    linear-gradient(
+      170deg,
+      rgba(255, 255, 255, 0.055),
+      rgba(255, 255, 255, 0.015)
+    );
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.store-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 24px 24px 0;
+}
+
+.store-card-head .eyebrow {
+  margin-bottom: 6px;
+}
+
+.store-card-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.store-card-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.store-badge ion-icon {
+  font-size: 0.85rem;
+}
+
+.store-badge--flagship {
+  border-color: rgba(245, 207, 74, 0.34);
+  background: rgba(245, 207, 74, 0.1);
+  color: var(--gold);
+}
+
+.store-badge--pickup {
+  border-color: rgba(53, 208, 127, 0.32);
+  background: rgba(53, 208, 127, 0.1);
+  color: var(--green);
+}
+
+.store-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 22px;
+  padding: 20px 24px 24px;
+}
+
+.store-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.store-address,
+.store-distance {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.store-address ion-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1rem;
+  color: var(--red-soft);
+}
+
+.store-distance {
+  align-items: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--green);
+}
+
+.store-distance ion-icon {
+  font-size: 0.95rem;
+}
+
+.store-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.store-contact a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.76rem;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.store-contact a:hover {
+  color: var(--ink);
+}
+
+.store-contact ion-icon {
+  font-size: 0.95rem;
+  color: var(--red-soft);
+}
+
+.store-services {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.store-services li {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.store-services ion-icon {
+  font-size: 0.8rem;
+  color: var(--green);
+}
+
+.store-card-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+
+.store-hours {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.store-hours-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.store-hours-toggle span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.store-hours-toggle ion-icon {
+  font-size: 0.95rem;
+  color: var(--red-soft);
+}
+
+.store-hours dl {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  max-height: 0;
+  padding: 0 13px;
+  overflow: hidden;
+  transition:
+    max-height 0.25s ease,
+    padding 0.25s ease;
+}
+
+.store-hours dl.is-open {
+  max-height: 220px;
+  padding: 0 13px 12px;
+}
+
+.store-hours dl div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.7rem;
+  line-height: 1.45;
+}
+
+.store-hours dt {
+  color: var(--muted);
+}
+
+.store-hours dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.store-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.store-card-actions .btn-outline,
+.store-card-actions .btn-utd {
+  flex: 1 1 auto;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px 14px;
+  font-size: 0.66rem;
+}
+
+.store-card-actions .btn-utd--muted {
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  box-shadow: none;
+}
+
+.stores-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 52px 24px;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.02);
+  text-align: center;
+}
+
+.stores-state > ion-icon {
+  font-size: 2.2rem;
+  color: var(--red-soft);
+}
+
+.stores-state h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.stores-state p {
+  max-width: 48ch;
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.stores-state--error > ion-icon {
+  color: var(--red-soft);
+}
+
+/* =========================================================
+   Checkout fulfilment & payment choice
+   ========================================================= */
+
+.fulfilment-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.fulfilment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--ink-soft);
+  font-family: inherit;
+  text-align: left;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.fulfilment-option > ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.fulfilment-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.fulfilment-option strong {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.fulfilment-option small {
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.fulfilment-option.is-active {
+  border-color: rgba(255, 46, 58, 0.55);
+  background: rgba(225, 25, 34, 0.13);
+  box-shadow: inset 0 0 0 1px rgba(255, 46, 58, 0.12);
+}
+
+.fulfilment-option.is-active > ion-icon {
+  color: var(--red-soft);
+}
+
+.pickup-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 16px;
+  border: 1px solid rgba(53, 208, 127, 0.24);
+  border-radius: 18px;
+  background: rgba(53, 208, 127, 0.05);
+}
+
+.pickup-status {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.pickup-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 107, 114, 0.32);
+  border-radius: 12px;
+  background: rgba(225, 25, 34, 0.12);
+  font-size: 0.76rem;
+  color: #ffd7d9;
+}
+
+.pickup-store-preview {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 13px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.24);
+}
+
+.pickup-store-preview > ion-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1.05rem;
+  color: var(--red-soft);
+}
+
+.pickup-store-preview strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.pickup-store-preview p {
+  margin: 0;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pickup-store-preview a {
+  color: var(--ink-soft);
+  text-decoration: none;
+}
+
+.pickup-store-preview a:hover {
+  color: var(--ink);
+}
+
+.pickup-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.pickup-note ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 0.92rem;
+  color: var(--green);
+}
+
+.payment-loading-inline {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.payment-demo-note--warning {
+  margin-bottom: 16px;
+  border-color: rgba(245, 207, 74, 0.24);
+  background: rgba(245, 207, 74, 0.06);
+}
+
+.payment-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.payment-choice {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+
+.payment-choice input[type="radio"] {
+  accent-color: var(--red);
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
+.payment-choice > ion-icon {
+  flex-shrink: 0;
+  font-size: 1.2rem;
+  color: var(--muted);
+}
+
+.payment-choice-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.payment-choice-copy strong {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.payment-choice-copy small {
+  font-size: 0.68rem;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.payment-choice.is-active {
+  border-color: rgba(255, 46, 58, 0.55);
+  background: rgba(225, 25, 34, 0.11);
+}
+
+.payment-choice.is-active > ion-icon {
+  color: var(--red-soft);
+}
+
+.payment-choice-badge {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid rgba(53, 208, 127, 0.32);
+  border-radius: 999px;
+  background: rgba(53, 208, 127, 0.1);
+  color: var(--green);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.saved-method-panel {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  margin-bottom: 18px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.saved-method-panel > ion-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1.15rem;
+  color: var(--red-soft);
+}
+
+.saved-method-panel strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.82rem;
+  color: var(--ink);
+}
+
+.saved-method-panel p {
+  margin: 0;
+  font-size: 0.74rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.payment-setup-hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0 0 4px;
+  font-size: 0.73rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.payment-setup-hint ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 0.92rem;
+  color: var(--red-soft);
+}
+
+.payment-setup-hint a {
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.payment-setup-hint a:hover {
+  color: #fff;
+}
+
+.payment-pickup-summary {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(53, 208, 127, 0.24);
+  border-radius: 12px;
+  background: rgba(53, 208, 127, 0.06);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.payment-pickup-summary ion-icon {
+  flex-shrink: 0;
+  margin-top: 1px;
+  font-size: 0.95rem;
+  color: var(--green);
+}
+
+.payment-success-pickup {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 54ch;
+  margin: 4px auto 0;
+  padding: 12px 16px;
+  border: 1px solid rgba(53, 208, 127, 0.28);
+  border-radius: 14px;
+  background: rgba(53, 208, 127, 0.07);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-align: left;
+}
+
+.payment-success-pickup ion-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  font-size: 1rem;
+  color: var(--green);
+}
+
+.payment-success-pickup strong {
+  color: var(--ink);
+}
+
+/* =========================================================
+   Account saved payment methods
+   ========================================================= */
+
+.account-card--methods {
+  grid-column: 1 / -1;
+}
+
+.saved-method-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+  align-items: center;
+  gap: 12px;
+}
+
+.saved-method-meta {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.saved-method-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.saved-method-default {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--green);
+}
+
+.saved-method-default ion-icon {
+  font-size: 0.9rem;
+}
+
+.saved-method-remove {
+  color: var(--red-soft) !important;
+}
+
+.saved-method-form {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  max-width: 760px;
+}
+
+.saved-method-form h3 {
+  margin: 0 0 14px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.saved-method-type-toggle {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.saved-method-type-toggle button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.saved-method-type-toggle button ion-icon {
+  font-size: 1rem;
+}
+
+.saved-method-type-toggle button.is-active {
+  background: var(--red);
+  color: #fff;
+  box-shadow: var(--shadow-red);
+}
+
+.saved-method-form-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.saved-method-form .btn-utd {
+  margin-top: 16px;
+}
+
+.saved-method-form .payment-error {
+  margin-top: 14px;
+}
+
+@media (max-width: 960px) {
+  .stores-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .stores-hero-panel {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 16px;
+    text-align: left;
+  }
+
+  .stores-steps {
+    grid-template-columns: 1fr;
+  }
+
+  .store-card-body {
+    grid-template-columns: 1fr;
+  }
+
+  .saved-method-row {
+    grid-template-columns: 1fr;
+    align-items: flex-start;
+  }
+
+  .saved-method-actions {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 620px) {
+  .stores-page {
+    padding: 28px 16px 72px;
+  }
+
+  .stores-hero {
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+
+  .stores-hero-panel {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .stores-finder-controls {
+    width: 100%;
+  }
+
+  .store-search {
+    flex: 1 1 100%;
+  }
+
+  .store-search input {
+    width: 100%;
+  }
+
+  .store-near-btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  .fulfilment-toggle {
+    grid-template-columns: 1fr;
+  }
+
+  .store-card-head {
+    flex-direction: column;
+  }
+
+  .store-card-badges {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .saved-method-form-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

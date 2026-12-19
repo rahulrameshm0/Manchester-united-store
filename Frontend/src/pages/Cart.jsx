@@ -59,6 +59,11 @@ export const Cart = () => {
 
   if (orderPlaced) {
     const payment = orderPlaced.payment;
+    const paymentLabel = payment
+      ? payment.card_last4
+        ? `${payment.card_brand} ending ${payment.card_last4}`
+        : payment.card_brand
+      : "";
     return (
       <div className="empty-state empty-state--page payment-success">
         <ion-icon name="checkmark-circle-outline"></ion-icon>
@@ -71,7 +76,24 @@ export const Cart = () => {
         {payment && (
           <p className="payment-success-card">
             <ion-icon name="card-outline"></ion-icon>
-            {payment.card_brand} ending {payment.card_last4}
+            {paymentLabel}
+          </p>
+        )}
+        {orderPlaced.fulfilment === "pickup" && orderPlaced.pickup_store ? (
+          <p className="payment-success-pickup">
+            <ion-icon name="storefront-outline"></ion-icon>
+            <span>
+              Ready to collect from <strong>{orderPlaced.pickup_store.name}</strong>
+              , {orderPlaced.pickup_store.address_line1},{" "}
+              {orderPlaced.pickup_store.city} {orderPlaced.pickup_store.postcode}.
+              We&apos;ll email you when your order is ready.
+            </span>
+          </p>
+        ) : (
+          <p>
+            We&apos;ll deliver your order to{" "}
+            {orderPlaced.address_line1}, {orderPlaced.city},{" "}
+            {orderPlaced.postcode}.
           </p>
         )}
         <p>

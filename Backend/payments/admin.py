@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import Order, OrderItem, Payment
+from .models import Order, OrderItem, Payment, SavedPaymentMethod
 
 
 class OrderItemInline(admin.TabularInline):
@@ -46,12 +46,14 @@ class OrderAdmin(admin.ModelAdmin):
         "order_number",
         "user",
         "status",
+        "fulfilment",
+        "pickup_store",
         "total",
         "currency",
         "created_at",
         "paid_at",
     )
-    list_filter = ("status", "currency", "created_at")
+    list_filter = ("status", "fulfilment", "currency", "created_at")
     search_fields = ("order_number", "email", "user__email", "full_name")
     readonly_fields = (
         "order_number",
@@ -64,6 +66,8 @@ class OrderAdmin(admin.ModelAdmin):
         "city",
         "postcode",
         "country",
+        "fulfilment",
+        "pickup_store",
         "promo_code",
         "subtotal",
         "discount",
@@ -100,6 +104,7 @@ class PaymentAdmin(admin.ModelAdmin):
     readonly_fields = (
         "order",
         "provider",
+        "method",
         "status",
         "amount",
         "currency",
@@ -117,4 +122,39 @@ class PaymentAdmin(admin.ModelAdmin):
         return False
 
     def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(SavedPaymentMethod)
+class SavedPaymentMethodAdmin(admin.ModelAdmin):
+    list_display = (
+        "user",
+        "method_type",
+        "card_brand",
+        "card_last4",
+        "paypal_email",
+        "is_default",
+        "created_at",
+    )
+    list_filter = ("method_type", "is_default", "card_brand")
+    search_fields = ("user__email", "card_brand", "card_last4", "paypal_email")
+    readonly_fields = (
+        "user",
+        "method_type",
+        "label",
+        "cardholder_name",
+        "card_brand",
+        "card_last4",
+        "exp_month",
+        "exp_year",
+        "paypal_email",
+        "token",
+        "is_default",
+        "created_at",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
         return False

@@ -2,13 +2,15 @@
 
 A full-stack Manchester United merchandise storefront built with **Django REST Framework** and **React + Vite**.
 
-Browse jerseys, trainingwear, retro shirts, accessories and gifts; manage a bag and wishlist; sign in with email + password; and check out with server-priced orders and a demo card payment flow. The bundled payment gateway is a mock — no real money moves.
+Browse jerseys, trainingwear, retro shirts, accessories and gifts; manage a bag and wishlist; sign in with email + password; find a store for free Click & Collect; and check out with server-priced orders, card/PayPal payments and saved payment methods. The bundled payment gateway is a demo mock — no real money moves.
 
 ## Features
 
 - **Storefront**: home page with recently-viewed rail, product listings with price/size/colour filters and sorting, product detail with quick view modal, customer reviews, search, wishlist, cart with free-delivery progress, auctions, sale, gifting and help pages. 68 products across 7 categories.
 - **Accounts**: email-based registration and login, JWT access/refresh tokens with rotation and blacklisting, profile updates, password change and logout.
 - **Checkout & orders**: server-side pricing, promo code `UNITED10` (10% off), free UK delivery over £50 (otherwise £4.99), idempotent order creation, card validation and order history.
+- **Store locator & Click & Collect**: searchable store finder with opening hours, directions and near-me sorting; choose free Click & Collect from a store at checkout.
+- **Payments**: card or PayPal checkout with configurable provider/methods (`PAYMENT_PROVIDER`, `PAYMENT_ENABLED_METHODS`) and tokenised saved payment methods managed in the account area.
 - **Security**: login brute-force lockout, scoped rate limiting, strict security headers, JSON-only API and production hardening checks.
 - **Deployment**: single Docker image with nginx serving the built frontend and proxying `/api/` and `/admin/` to Django/Gunicorn.
 
@@ -102,7 +104,8 @@ Base URL (local dev): `http://127.0.0.1:8000`
 | Health   | `GET /api/health/`                                                                                 |
 | Account  | `/api/account/register/`, `/login/`, `/token/refresh/`, `/token/verify/`, `/logout/`, `/me/`, `/change-password/` |
 | Dashboard| `GET /api/dashboard/`                                                                              |
-| Payments | `/api/payments/methods/`, `/orders/`, `/orders/<order_number>/`, `/orders/<order_number>/pay/`, `/orders/<order_number>/cancel/` |
+| Stores   | `GET /api/stores/`, `/stores/<slug>/`                                                              |
+| Payments | `/api/payments/methods/`, `/saved-methods/`, `/orders/`, `/orders/<order_number>/`, `/orders/<order_number>/pay/`, `/orders/<order_number>/cancel/` |
 
 Protected endpoints require `Authorization: Bearer <access_token>`. See [Backend/README.md](Backend/README.md) for request/response examples and pricing rules.
 
@@ -112,7 +115,7 @@ Protected endpoints require `Authorization: Bearer <access_token>`. See [Backend
 - Test card: `4242 4242 4242 4242` — succeeds
 - Decline card: `4000 0000 0000 0002` — returns HTTP 402 and leaves the order pending
 
-Card numbers and CVCs are validated in memory and never stored; only card brand, last 4 digits and a transaction id are persisted.
+Card or PayPal is accepted in the demo checkout; saved payment methods store only the card brand, last four digits and expiry (or PayPal email) plus a local token. Full card numbers and CVCs are validated in memory and never stored.
 
 ## Documentation
 

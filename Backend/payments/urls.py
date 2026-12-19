@@ -4,6 +4,21 @@ from . import views
 
 urlpatterns = [
     path("methods/", views.PaymentMethodsView.as_view(), name="payment-methods"),
+    path(
+        "saved-methods/",
+        views.SavedPaymentMethodListCreateView.as_view(),
+        name="saved-payment-method-list",
+    ),
+    path(
+        "saved-methods/<int:pk>/",
+        views.SavedPaymentMethodDetailView.as_view(),
+        name="saved-payment-method-detail",
+    ),
+    path(
+        "saved-methods/<int:pk>/default/",
+        views.SavedPaymentMethodDefaultView.as_view(),
+        name="saved-payment-method-default",
+    ),
     path("orders/", views.OrderListCreateView.as_view(), name="order-list-create"),
     path(
         "orders/<str:order_number>/",

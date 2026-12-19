@@ -30,6 +30,7 @@ const FOOTER_COLUMNS = [
       { label: "Help", to: "/help" },
       { label: "FAQs", to: "/help/faqs" },
       { label: "Delivery & Shipping", to: "/help/delivery" },
+      { label: "Click & Collect", to: "/help/collect" },
       { label: "Size Guide", to: "/help/sizes" },
       { label: "Contact Us", to: "/help/contact" },
     ],
@@ -43,7 +44,7 @@ const FOOTER_COLUMNS = [
       },
       { label: "Memberships", href: "https://www.manutd.com/" },
       { label: "Tickets", href: "https://www.manutd.com/" },
-      { label: "Store Location", href: "https://www.manutd.com/" },
+      { label: "Store Locations", to: "/stores" },
     ],
   },
 ];

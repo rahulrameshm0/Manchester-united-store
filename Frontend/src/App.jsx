@@ -20,6 +20,7 @@ import { Cart } from "./pages/Cart";
 import { Wishlist } from "./pages/Wishlist";
 import { Account } from "./pages/Account";
 import { Search } from "./pages/Search";
+import { Stores } from "./pages/Stores";
 import { Help } from "./pages/Help";
 import { NotFound } from "./pages/NotFound";
 
@@ -70,6 +71,7 @@ function App() {
               <Route path="/wishlist" element={<Wishlist />} />
               <Route path="/account" element={<Account />} />
               <Route path="/search" element={<Search />} />
+              <Route path="/stores" element={<Stores />} />
               <Route path="/help" element={<Help />} />
               <Route path="/help/:topic" element={<Help />} />
               <Route path="*" element={<NotFound />} />

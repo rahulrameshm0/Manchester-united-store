@@ -12,6 +12,10 @@ class Order(models.Model):
         PAID = "paid", "Paid"
         CANCELLED = "cancelled", "Cancelled"
 
+    class Fulfilment(models.TextChoices):
+        DELIVERY = "delivery", "Delivery"
+        PICKUP = "pickup", "Click & Collect"
+
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -26,11 +30,23 @@ class Order(models.Model):
     )
     email = models.EmailField(max_length=254)
     full_name = models.CharField(max_length=150)
-    address_line1 = models.CharField(max_length=200)
+    address_line1 = models.CharField(max_length=200, blank=True)
     address_line2 = models.CharField(max_length=200, blank=True)
-    city = models.CharField(max_length=100)
-    postcode = models.CharField(max_length=20)
+    city = models.CharField(max_length=100, blank=True)
+    postcode = models.CharField(max_length=20, blank=True)
     country = models.CharField(max_length=60, default="United Kingdom")
+    fulfilment = models.CharField(
+        max_length=16,
+        choices=Fulfilment.choices,
+        default=Fulfilment.DELIVERY,
+    )
+    pickup_store = models.ForeignKey(
+        "stores.StoreLocation",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="orders",
+    )
     promo_code = models.CharField(max_length=32, blank=True)
     subtotal = models.DecimalField(max_digits=10, decimal_places=2)
     discount = models.DecimalField(
@@ -93,6 +109,7 @@ class Payment(models.Model):
         Order, on_delete=models.CASCADE, related_name="payments"
     )
     provider = models.CharField(max_length=32, default="mock")
+    method = models.CharField(max_length=16, default="card")
     status = models.CharField(max_length=16, choices=Status.choices)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
     currency = models.CharField(max_length=3, default="GBP")
@@ -109,3 +126,49 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"{self.order.order_number} {self.status} {self.card_brand} {self.card_last4}"
+
+
+class SavedPaymentMethod(models.Model):
+    """A tokenised payment method saved for an account.
+
+    Card numbers and CVCs are never stored — only brand, last four digits and
+    expiry. The bundled gateway is a demo, so tokens are locally generated.
+    """
+
+    class MethodType(models.TextChoices):
+        CARD = "card", "Card"
+        PAYPAL = "paypal", "PayPal"
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="payment_methods",
+    )
+    method_type = models.CharField(
+        max_length=16, choices=MethodType.choices, default=MethodType.CARD
+    )
+    label = models.CharField(max_length=60, blank=True)
+    cardholder_name = models.CharField(max_length=150, blank=True)
+    card_brand = models.CharField(max_length=32, blank=True)
+    card_last4 = models.CharField(max_length=4, blank=True)
+    exp_month = models.PositiveSmallIntegerField(null=True, blank=True)
+    exp_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    paypal_email = models.EmailField(blank=True)
+    token = models.CharField(max_length=64, unique=True, editable=False)
+    is_default = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-is_default", "-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(is_default=True),
+                name="unique_default_payment_method_per_user",
+            )
+        ]
+
+    def __str__(self):
+        if self.method_type == self.MethodType.PAYPAL:
+            return f"PayPal ({self.paypal_email})"
+        return f"{self.card_brand} ending {self.card_last4}"

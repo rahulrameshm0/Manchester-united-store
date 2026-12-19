@@ -115,6 +115,7 @@ INSTALLED_APPS = [
     "corsheaders",
     "account",
     "dashboard",
+    "stores",
     "payments",
 ]
 
@@ -230,6 +231,9 @@ REST_FRAMEWORK = {
         ),
         "order_create": os.environ.get("THROTTLE_ORDER_CREATE_RATE", "30/min"),
         "payment": os.environ.get("THROTTLE_PAYMENT_RATE", "10/min"),
+        "payment_methods": os.environ.get(
+            "THROTTLE_PAYMENT_METHODS_RATE", "30/hour"
+        ),
     },
     "EXCEPTION_HANDLER": "Backend.exceptions.api_exception_handler",
 }
@@ -252,6 +256,12 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "id",
     "USER_ID_CLAIM": "user_id",
 }
+
+# Payments
+# The bundled gateway is a demo mock. "card" and "paypal" can be toggled per
+# environment; raw card data is validated in memory and never stored.
+PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "mock")
+PAYMENT_ENABLED_METHODS = env_list("PAYMENT_ENABLED_METHODS", "card,paypal")
 
 # Brute-force protection
 LOGIN_MAX_ATTEMPTS = env_int("LOGIN_MAX_ATTEMPTS", 5)

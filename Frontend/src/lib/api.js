@@ -221,8 +221,28 @@ export const authApi = {
     request("/account/me/", { method: "PATCH", body: payload }),
 };
 
+export const storesApi = {
+  list: (params = {}) => {
+    const query = new URLSearchParams(
+      Object.entries(params).filter(
+        ([, value]) => value !== undefined && value !== null && value !== "",
+      ),
+    ).toString();
+    return request(`/stores/${query ? `?${query}` : ""}`, { auth: false });
+  },
+  get: (slug) =>
+    request(`/stores/${encodeURIComponent(slug)}/`, { auth: false }),
+};
+
 export const paymentsApi = {
   methods: () => request("/payments/methods/", { auth: false }),
+  savedMethods: () => request("/payments/saved-methods/"),
+  addSavedMethod: (payload) =>
+    request("/payments/saved-methods/", { method: "POST", body: payload }),
+  deleteSavedMethod: (id) =>
+    request(`/payments/saved-methods/${id}/`, { method: "DELETE" }),
+  setDefaultSavedMethod: (id) =>
+    request(`/payments/saved-methods/${id}/default/`, { method: "POST" }),
   listOrders: () => request("/payments/orders/"),
   createOrder: (payload, idempotencyKey) =>
     request("/payments/orders/", {

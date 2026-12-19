@@ -31,6 +31,8 @@ Environment variables (see `.env.example`):
 | `JWT_ACCESS_MINUTES` | `15` | Access token lifetime |
 | `JWT_REFRESH_DAYS` | `7` | Refresh token lifetime |
 | `JWT_AUDIENCE` / `JWT_ISSUER` | `united-store-api` / `united-store-backend` | Token claims |
+| `PAYMENT_PROVIDER` | `mock` | Payment gateway provider. `mock` is the bundled deterministic demo gateway; unsupported providers fail fast until an adapter is added in `payments/gateway.py` |
+| `PAYMENT_ENABLED_METHODS` | `card,paypal` | Comma-separated payment methods exposed by `/api/payments/methods/` and accepted at checkout (`card`, `paypal`) |
 | `THROTTLE_*_RATE` | see `.env.example` | Per-scope DRF rate limits |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_SECONDS` | `5` / `900` | Brute-force lockout per IP + email |
 | `DJANGO_CACHE_BACKEND` / `DJANGO_CACHE_LOCATION` | LocMem | Cache for throttles and lockouts (use Redis in multi-worker production) |
@@ -62,8 +64,12 @@ without a strong `DJANGO_SECRET_KEY` or with wildcard `ALLOWED_HOSTS`.
 - **Payments**: prices, sizes, discounts and shipping are calculated on the
   server from a canonical catalogue. Card numbers/CVCs are validated in memory
   (Luhn, expiry, CVC format) and never logged or stored — only card brand,
-  last 4 digits and a transaction id are persisted. The bundled gateway is a
-  deterministic demo mock; no real money moves.
+  last 4 digits and a transaction id are persisted. Tokenised saved payment
+  methods (cards or PayPal) are owned per user and also store only masked
+  metadata plus a locally generated token. The bundled gateway is a
+  deterministic demo mock; no real money moves. The provider and offered
+  methods are configurable via `PAYMENT_PROVIDER` and
+  `PAYMENT_ENABLED_METHODS`.
 
 ## Authentication API
 
@@ -87,6 +93,8 @@ Base URL: `http://127.0.0.1:8000`
 | `GET` / `PATCH` | `/api/account/me/` | Bearer | Read or update `first_name`, `last_name` |
 | `POST` | `/api/account/change-password/` | Bearer | Body: `current_password`, `new_password`, `new_password_confirm`; revokes tokens |
 | `GET` | `/api/dashboard/` | Bearer | Example protected endpoint |
+| `GET` | `/api/stores/` | Public | Store locator. Query params: `q` (name/city/postcode), `pickup=1` (Click & Collect only), `flagship=1`, `lat` + `lng` (sort by distance) |
+| `GET` | `/api/stores/<slug>/` | Public | Single active store with address, opening hours, services and directions link |
 
 ### Auth examples
 
@@ -120,16 +128,51 @@ caller's own orders.
 | Method | Endpoint | Auth | Description |
 | --- | --- | --- | --- |
 | `GET` | `/api/payments/methods/` | Public | Payment methods metadata + demo test cards |
+| `GET` | `/api/payments/saved-methods/` | Bearer | List the caller's tokenised saved cards and PayPal accounts |
+| `POST` | `/api/payments/saved-methods/` | Bearer | Save a card or PayPal account (`method_type`, card fields or `paypal_email`, optional `label`, `make_default`) |
+| `DELETE` | `/api/payments/saved-methods/<id>/` | Bearer | Remove a saved method; promotes another saved method to default |
+| `POST` | `/api/payments/saved-methods/<id>/default/` | Bearer | Make a saved method the default |
 | `GET` | `/api/payments/orders/` | Bearer | List the caller's orders (newest first) |
 | `POST` | `/api/payments/orders/` | Bearer | Create a pending order (server-priced). Optional `Idempotency-Key` header |
-| `GET` | `/api/payments/orders/<order_number>/` | Bearer | Order detail with items + payment summary |
-| `POST` | `/api/payments/orders/<order_number>/pay/` | Bearer | Charge the order with card details |
+| `GET` | `/api/payments/orders/<order_number>/` | Bearer | Order detail with items, fulfilment/pickup store and payment summary |
+| `POST` | `/api/payments/orders/<order_number>/pay/` | Bearer | Charge the order with new card details, `method: "paypal"`, or `saved_method_id` |
 | `POST` | `/api/payments/orders/<order_number>/cancel/` | Bearer | Cancel a pending order |
+
+Orders support two fulfilment methods: `delivery` (the default, requires a
+shipping address) and `pickup` for free Click & Collect, which requires a
+`pickup_store_id` belonging to an active store with `pickup_enabled`. Pickup
+orders are always free to collect even below the £50 delivery threshold.
 
 Pricing rules (mirrored from `Frontend/src/data/products.js` in
 `payments/catalog.py`): promo `UNITED10` = 10% off; free UK delivery when the
 discounted subtotal is £50 or more, otherwise £4.99. Max 10 per line, 50 items
 per order.
+
+### Store API examples
+
+```bash
+curl "http://127.0.0.1:8000/api/stores/?pickup=1"
+curl "http://127.0.0.1:8000/api/stores/?q=M16&lat=53.47&lng=-2.24"
+curl "http://127.0.0.1:8000/api/stores/old-trafford-megastore/"
+```
+
+Three UK stores (Old Trafford Megastore, Manchester Arndale and The Trafford
+Centre) are seeded by `stores/migrations/0002_seed_stores.py`; manage them in
+Django admin.
+
+### Click & Collect order example
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/payments/orders/ \
+  -H "Authorization: Bearer <access_token>" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "items": [{"product_id": "home-shirt-25-26", "size": "M", "quantity": 1}],
+    "shipping": {"full_name": "Ryan Giggs", "email": "fan@example.com"},
+    "fulfilment": "pickup",
+    "pickup_store_id": 1
+  }'
+```
 
 Card payment examples:
 
@@ -179,7 +222,9 @@ python manage.py test
 
 Covers auth (registration, login, token refresh/rotation, logout ownership,
 password change), lockout/rate limiting, security headers/CORS, production
-settings guards, payment pricing/promo/shipping, server-side price tampering,
-product/size/quantity validation, card validation (Luhn/expiry/CVC), card
-decline and retry, idempotency, order ownership isolation, and no PAN/CVC
-persistence or leakage.
+settings guards, store locator search/distance/pickup rules, payment
+pricing/promo/shipping, Click & Collect fulfilment and free collection, saved
+payment method ownership/masking/defaults/limits, configurable payment
+methods, server-side price tampering, product/size/quantity validation, card
+validation (Luhn/expiry/CVC), card decline and retry, PayPal demo payments,
+idempotency, order ownership isolation, and no PAN/CVC persistence or leakage.

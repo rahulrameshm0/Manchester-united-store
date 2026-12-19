@@ -1,6 +1,25 @@
 import { Link, useParams } from "react-router-dom";
 
 const HELP_CONTENT = {
+  collect: {
+    title: "Click & Collect",
+    intro:
+      "Order online, collect free from an official Manchester United store — usually ready within two hours during opening hours.",
+    sections: [
+      {
+        heading: "How it works",
+        body: "Add your items to the bag and choose Click & Collect at checkout. Pick your preferred store from the store locator. We'll email you as soon as your order is ready to collect.",
+      },
+      {
+        heading: "Collection",
+        body: "Bring your order number and photo ID to the collection point. If someone else is collecting for you, forward them your order confirmation. Click & Collect is always free — no delivery charge applies.",
+      },
+      {
+        heading: "Returns",
+        body: "Changed your mind? Return unused items with tags attached within 30 days at any store or by post. Personalised shirts and auction lots are excluded.",
+      },
+    ],
+  },
   delivery: {
     title: "Delivery & returns",
     intro:
@@ -9,6 +28,10 @@ const HELP_CONTENT = {
       {
         heading: "UK delivery",
         body: "Standard delivery is free on orders over £50 and £4.99 otherwise. Orders placed before 2pm on a working day are usually delivered within 2–4 working days.",
+      },
+      {
+        heading: "Click & Collect",
+        body: "Prefer to pick it up? Choose Click & Collect at checkout and select a store. Collection is free on every order and usually ready within two hours during opening hours.",
       },
       {
         heading: "International delivery",
@@ -76,7 +99,7 @@ const HELP_CONTENT = {
       },
       {
         heading: "Which payment methods do you accept?",
-        body: "Visa, Mastercard, American Express and PayPal.",
+        body: "Visa, Mastercard, American Express, Discover and PayPal. Save a card or PayPal account in your account payment setup for faster checkout. This demo store takes no real payments.",
       },
     ],
   },

@@ -3,11 +3,14 @@ from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.core.cache import cache
+from django.test import override_settings
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APIClient, APITestCase
 
-from .models import Order, Payment
+from stores.models import StoreLocation
+
+from .models import Order, Payment, SavedPaymentMethod
 
 User = get_user_model()
 
@@ -448,3 +451,430 @@ class PaymentAPITests(APITestCase):
             HTTP_IDEMPOTENCY_KEY="x" * 129,
         )
         self.assertEqual(too_long.status_code, status.HTTP_400_BAD_REQUEST)
+
+
+class SavedPaymentMethodAPITests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        self.user = User.objects.create_user(
+            email="fan@example.com",
+            password=PASSWORD,
+            first_name="Ryan",
+            last_name="Giggs",
+        )
+        self.other = User.objects.create_user(
+            email="other@example.com", password=PASSWORD
+        )
+        self.client = APIClient()
+        self.login(self.client, "fan@example.com")
+
+    def login(self, client, email):
+        response = client.post(
+            reverse("account-login"),
+            {"email": email, "password": PASSWORD},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {response.data['access']}"
+        )
+        return client
+
+    def add_card(self, client=None, **overrides):
+        client = client or self.client
+        payload = {
+            "method_type": "card",
+            "cardholder_name": "Ryan Giggs",
+            "card_number": "4242 4242 4242 4242",
+            "exp_month": 12,
+            "exp_year": 2035,
+            "cvc": "123",
+        }
+        payload.update(overrides)
+        return client.post(
+            reverse("saved-payment-method-list"), payload, format="json"
+        )
+
+    def add_paypal(self, client=None, **overrides):
+        client = client or self.client
+        payload = {"method_type": "paypal", "paypal_email": "fan@example.com"}
+        payload.update(overrides)
+        return client.post(
+            reverse("saved-payment-method-list"), payload, format="json"
+        )
+
+    def create_order(self, client=None):
+        client = client or self.client
+        response = client.post(
+            reverse("order-list-create"),
+            {
+                "items": [
+                    {
+                        "product_id": "home-shirt-25-26",
+                        "size": "M",
+                        "quantity": 1,
+                    }
+                ],
+                "shipping": SHIPPING,
+                "promo_code": "",
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        return response.data["order_number"]
+
+    def test_saved_methods_require_authentication(self):
+        anonymous = APIClient()
+        self.assertEqual(
+            anonymous.get(reverse("saved-payment-method-list")).status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+        self.assertEqual(
+            anonymous.post(
+                reverse("saved-payment-method-list"), {}, format="json"
+            ).status_code,
+            status.HTTP_401_UNAUTHORIZED,
+        )
+
+    def test_add_saved_card_stores_only_masked_details(self):
+        response = self.add_card(label="Matchday card")
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        data = response.data
+        self.assertEqual(data["method_type"], "card")
+        self.assertEqual(data["label"], "Matchday card")
+        self.assertEqual(data["card_brand"], "Visa")
+        self.assertEqual(data["card_last4"], "4242")
+        self.assertEqual(data["exp_month"], 12)
+        self.assertEqual(data["exp_year"], 2035)
+        self.assertTrue(data["is_default"])
+
+        serialized = json.dumps(response.data)
+        self.assertNotIn("4242424242424242", serialized)
+        self.assertNotIn("card_number", serialized)
+        self.assertNotIn('"cvc"', serialized)
+        self.assertNotIn("token", serialized)
+
+        method = SavedPaymentMethod.objects.get(pk=data["id"])
+        self.assertEqual(method.user, self.user)
+        self.assertTrue(method.token.startswith("pm_mock_card_"))
+        self.assertFalse(hasattr(method, "card_number"))
+        self.assertFalse(hasattr(method, "cvc"))
+
+    def test_default_switching_and_delete_promotes_replacement(self):
+        card = self.add_card().data
+        paypal = self.add_paypal().data
+        self.assertTrue(card["is_default"])
+        self.assertFalse(paypal["is_default"])
+
+        switched = self.client.post(
+            reverse(
+                "saved-payment-method-default", kwargs={"pk": paypal["id"]}
+            )
+        )
+        self.assertEqual(switched.status_code, status.HTTP_200_OK)
+        self.assertTrue(switched.data["is_default"])
+        self.assertFalse(
+            SavedPaymentMethod.objects.get(pk=card["id"]).is_default
+        )
+
+        deleted = self.client.delete(
+            reverse(
+                "saved-payment-method-detail", kwargs={"pk": paypal["id"]}
+            )
+        )
+        self.assertEqual(deleted.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertTrue(
+            SavedPaymentMethod.objects.get(pk=card["id"]).is_default
+        )
+
+        listing = self.client.get(reverse("saved-payment-method-list"))
+        self.assertEqual(listing.status_code, status.HTTP_200_OK)
+        self.assertEqual([item["id"] for item in listing.data], [card["id"]])
+
+    def test_add_saved_method_validation(self):
+        invalid_cards = [
+            ({**CARD, "card_number": "4242 4242 4242 4241"}, "card_number"),
+            ({**CARD, "exp_month": 1, "exp_year": 2020}, "exp_year"),
+            ({**CARD, "cvc": "12"}, "cvc"),
+            ({**CARD, "cardholder_name": ""}, "cardholder_name"),
+        ]
+        for card, field in invalid_cards:
+            with self.subTest(field=field):
+                response = self.add_card(**card)
+                self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+                self.assertIn(field, response.data)
+
+        missing_paypal = self.add_paypal(paypal_email="")
+        self.assertEqual(
+            missing_paypal.status_code, status.HTTP_400_BAD_REQUEST
+        )
+        self.assertIn("paypal_email", missing_paypal.data)
+
+        first_card = self.add_card()
+        second_card = self.add_card()
+        self.assertEqual(first_card.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second_card.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("card_number", second_card.data)
+
+        first_paypal = self.add_paypal()
+        second_paypal = self.add_paypal()
+        self.assertEqual(first_paypal.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(second_paypal.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("paypal_email", second_paypal.data)
+
+    def test_saved_method_limit_is_enforced(self):
+        for index in range(10):
+            response = self.add_card(exp_year=2035 + index)
+            self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        extra = self.add_paypal()
+        self.assertEqual(extra.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_saved_methods_are_isolated_between_users(self):
+        method = self.add_card().data
+        other_client = APIClient()
+        self.login(other_client, "other@example.com")
+
+        listing = other_client.get(reverse("saved-payment-method-list"))
+        self.assertEqual(listing.data, [])
+
+        delete = other_client.delete(
+            reverse("saved-payment-method-detail", kwargs={"pk": method["id"]})
+        )
+        self.assertEqual(delete.status_code, status.HTTP_404_NOT_FOUND)
+
+        make_default = other_client.post(
+            reverse(
+                "saved-payment-method-default", kwargs={"pk": method["id"]}
+            )
+        )
+        self.assertEqual(make_default.status_code, status.HTTP_404_NOT_FOUND)
+
+        order_number = self.create_order(other_client)
+        pay = other_client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"saved_method_id": method["id"]},
+            format="json",
+        )
+        self.assertEqual(pay.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("saved_method_id", pay.data)
+        self.assertEqual(Payment.objects.count(), 0)
+
+    def test_pay_order_with_saved_card_and_paypal(self):
+        card = self.add_card().data
+        paypal = self.add_paypal(label="Personal PayPal").data
+
+        card_order = self.create_order()
+        paid_by_card = self.client.post(
+            reverse("order-pay", kwargs={"order_number": card_order}),
+            {"saved_method_id": card["id"]},
+            format="json",
+        )
+        self.assertEqual(paid_by_card.status_code, status.HTTP_200_OK)
+        self.assertEqual(paid_by_card.data["status"], Order.Status.PAID)
+        self.assertEqual(paid_by_card.data["payment"]["method"], "card")
+        self.assertEqual(paid_by_card.data["payment"]["card_brand"], "Visa")
+        self.assertEqual(paid_by_card.data["payment"]["card_last4"], "4242")
+
+        paypal_order = self.create_order()
+        paid_by_paypal = self.client.post(
+            reverse("order-pay", kwargs={"order_number": paypal_order}),
+            {"saved_method_id": paypal["id"]},
+            format="json",
+        )
+        self.assertEqual(paid_by_paypal.status_code, status.HTTP_200_OK)
+        self.assertEqual(
+            paid_by_paypal.data["payment"]["method"], "paypal"
+        )
+        self.assertEqual(
+            paid_by_paypal.data["payment"]["card_brand"], "PayPal"
+        )
+        self.assertEqual(paid_by_paypal.data["payment"]["card_last4"], "")
+        self.assertTrue(
+            paid_by_paypal.data["payment"]["transaction_id"].startswith(
+                "mock_"
+            )
+        )
+
+    def test_pay_with_paypal_without_saving(self):
+        order_number = self.create_order()
+        response = self.client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"method": "paypal"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["status"], Order.Status.PAID)
+        self.assertEqual(response.data["payment"]["method"], "paypal")
+        self.assertEqual(response.data["payment"]["card_brand"], "PayPal")
+
+    def test_card_and_saved_method_cannot_be_mixed(self):
+        card = self.add_card().data
+        order_number = self.create_order()
+        response = self.client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"saved_method_id": card["id"], **CARD},
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertEqual(Payment.objects.count(), 0)
+
+    def test_payment_methods_endpoint_reflects_configuration(self):
+        default = APIClient().get(reverse("payment-methods"))
+        self.assertEqual(
+            [method["id"] for method in default.data["methods"]],
+            ["card", "paypal"],
+        )
+        self.assertEqual(default.data["provider"], "mock")
+
+        with override_settings(PAYMENT_ENABLED_METHODS=["card"]):
+            card_only = APIClient().get(reverse("payment-methods"))
+            self.assertEqual(
+                [method["id"] for method in card_only.data["methods"]],
+                ["card"],
+            )
+            order_number = self.create_order()
+            response = self.client.post(
+                reverse("order-pay", kwargs={"order_number": order_number}),
+                {"method": "paypal"},
+                format="json",
+            )
+            self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+            self.assertEqual(Payment.objects.count(), 0)
+
+
+class OrderFulfilmentTests(APITestCase):
+    def setUp(self):
+        cache.clear()
+        StoreLocation.objects.all().delete()
+        self.user = User.objects.create_user(
+            email="fan@example.com", password=PASSWORD
+        )
+        self.store = StoreLocation.objects.create(
+            name="Old Trafford Megastore",
+            slug="old-trafford-megastore",
+            address_line1="Sir Matt Busby Way",
+            city="Manchester",
+            postcode="M16 0RA",
+            phone="0161 868 8000",
+            pickup_enabled=True,
+        )
+        self.no_pickup = StoreLocation.objects.create(
+            name="Out of Town Outlet",
+            slug="outlet",
+            address_line1="1 Outlet Way",
+            city="Leeds",
+            postcode="LS1 1AA",
+            pickup_enabled=False,
+        )
+        self.client = APIClient()
+        response = self.client.post(
+            reverse("account-login"),
+            {"email": "fan@example.com", "password": PASSWORD},
+            format="json",
+        )
+        self.client.credentials(
+            HTTP_AUTHORIZATION=f"Bearer {response.data['access']}"
+        )
+
+    def payload(self, items=None, promo_code="", **overrides):
+        data = {
+            "items": items
+            or [
+                {
+                    "product_id": "crest-mug",
+                    "size": "One Size",
+                    "quantity": 1,
+                }
+            ],
+            "shipping": SHIPPING,
+            "promo_code": promo_code,
+        }
+        data.update(overrides)
+        return data
+
+    def create(self, **kwargs):
+        return self.client.post(
+            reverse("order-list-create"), self.payload(**kwargs), format="json"
+        )
+
+    def test_pickup_requires_a_pickup_enabled_store(self):
+        missing = self.create(fulfilment="pickup")
+        self.assertEqual(missing.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("pickup_store_id", missing.data)
+
+        disabled = self.create(
+            fulfilment="pickup", pickup_store_id=self.no_pickup.id
+        )
+        self.assertEqual(disabled.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("pickup_store_id", disabled.data)
+
+        unknown = self.create(fulfilment="pickup", pickup_store_id=999999)
+        self.assertEqual(unknown.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("pickup_store_id", unknown.data)
+
+    def test_pickup_order_is_free_and_records_store(self):
+        pickup_shipping = {
+            "full_name": "Ryan Giggs",
+            "email": "fan@example.com",
+        }
+        response = self.create(
+            fulfilment="pickup",
+            pickup_store_id=self.store.id,
+            shipping=pickup_shipping,
+        )
+
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        data = response.data
+        self.assertEqual(data["fulfilment"], "pickup")
+        self.assertEqual(Decimal(data["subtotal"]), Decimal("14.00"))
+        self.assertEqual(Decimal(data["shipping"]), Decimal("0.00"))
+        self.assertEqual(Decimal(data["total"]), Decimal("14.00"))
+        self.assertEqual(data["pickup_store"]["id"], self.store.id)
+        self.assertEqual(
+            data["pickup_store"]["name"], "Old Trafford Megastore"
+        )
+        self.assertEqual(data["pickup_store"]["postcode"], "M16 0RA")
+
+        order = Order.objects.get(order_number=data["order_number"])
+        self.assertEqual(order.fulfilment, Order.Fulfilment.PICKUP)
+        self.assertEqual(order.pickup_store, self.store)
+        self.assertEqual(order.address_line1, "")
+
+        paid = self.client.post(
+            reverse("order-pay", kwargs={"order_number": data["order_number"]}),
+            CARD,
+            format="json",
+        )
+        self.assertEqual(paid.status_code, status.HTTP_200_OK)
+        self.assertEqual(paid.data["status"], Order.Status.PAID)
+        self.assertEqual(
+            paid.data["pickup_store"]["name"], "Old Trafford Megastore"
+        )
+
+    def test_pickup_with_promo_discounts_without_shipping(self):
+        response = self.create(
+            fulfilment="pickup",
+            pickup_store_id=self.store.id,
+            promo_code="UNITED10",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(Decimal(response.data["discount"]), Decimal("1.40"))
+        self.assertEqual(Decimal(response.data["shipping"]), Decimal("0.00"))
+        self.assertEqual(Decimal(response.data["total"]), Decimal("12.60"))
+
+    def test_delivery_requires_address_details(self):
+        response = self.create(
+            shipping={"full_name": "Ryan Giggs", "email": "fan@example.com"}
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertIn("shipping", response.data)
+        self.assertIn("address_line1", response.data["shipping"])
+        self.assertIn("city", response.data["shipping"])
+        self.assertIn("postcode", response.data["shipping"])
+
+        order = self.create(fulfilment="delivery")
+        self.assertEqual(order.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(order.data["fulfilment"], "delivery")
+        self.assertIsNone(order.data["pickup_store"])
+        self.assertEqual(Decimal(order.data["shipping"]), Decimal("4.99"))

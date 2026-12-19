@@ -2,13 +2,16 @@ import re
 import secrets
 from decimal import Decimal, ROUND_HALF_UP
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.utils import timezone
 from rest_framework import serializers
 
+from stores.models import StoreLocation
+from stores.serializers import StoreBriefSerializer
+
 from .catalog import get_product
-from .gateway import luhn_valid
-from .models import Order, OrderItem, Payment
+from .gateway import detect_brand, luhn_valid
+from .models import Order, OrderItem, Payment, SavedPaymentMethod
 
 PROMO_CODES = {"UNITED10": Decimal("0.10")}
 FREE_SHIPPING_THRESHOLD = Decimal("50.00")
@@ -16,6 +19,9 @@ SHIPPING_COST = Decimal("4.99")
 MONEY = Decimal("0.01")
 MAX_LINE_QUANTITY = 10
 MAX_TOTAL_QUANTITY = 50
+MAX_SAVED_PAYMENT_METHODS = 10
+
+CARD_FIELDS = ("cardholder_name", "card_number", "exp_month", "exp_year", "cvc")
 
 
 def money(value):
@@ -28,6 +34,26 @@ def generate_order_number():
         if not Order.objects.filter(order_number=candidate).exists():
             return candidate
     raise RuntimeError("Unable to generate a unique order number.")
+
+
+def validate_card_fields(attrs):
+    """Validate raw card fields and return (digits, exp_year, exp_month).
+
+    Card numbers and CVCs stay in memory; callers never persist them.
+    """
+    digits = attrs["card_number"]
+    if not digits.isdigit() or not 13 <= len(digits) <= 19:
+        raise serializers.ValidationError(
+            {"card_number": "Enter a valid card number."}
+        )
+    if not luhn_valid(digits):
+        raise serializers.ValidationError(
+            {"card_number": "Enter a valid card number."}
+        )
+    now = timezone.now()
+    if (attrs["exp_year"], attrs["exp_month"]) < (now.year, now.month):
+        raise serializers.ValidationError({"exp_year": "This card has expired."})
+    return digits
 
 
 class OrderItemInputSerializer(serializers.Serializer):
@@ -54,18 +80,39 @@ class OrderItemInputSerializer(serializers.Serializer):
 class ShippingSerializer(serializers.Serializer):
     full_name = serializers.CharField(min_length=2, max_length=150)
     email = serializers.EmailField(max_length=254)
-    address_line1 = serializers.CharField(min_length=4, max_length=200)
+    address_line1 = serializers.CharField(
+        min_length=4, max_length=200, required=False, allow_blank=True, default=""
+    )
     address_line2 = serializers.CharField(
         max_length=200, required=False, allow_blank=True, default=""
     )
-    city = serializers.CharField(min_length=2, max_length=100)
-    postcode = serializers.CharField(min_length=3, max_length=20)
+    city = serializers.CharField(
+        min_length=2, max_length=100, required=False, allow_blank=True, default=""
+    )
+    postcode = serializers.CharField(
+        min_length=3, max_length=20, required=False, allow_blank=True, default=""
+    )
     country = serializers.CharField(
-        max_length=60, required=False, default="United Kingdom"
+        max_length=60, required=False, allow_blank=True, default="United Kingdom"
     )
 
     def validate_email(self, value):
         return value.strip().lower()
+
+    def validate_full_name(self, value):
+        return value.strip()
+
+    def validate_address_line1(self, value):
+        return value.strip()
+
+    def validate_city(self, value):
+        return value.strip()
+
+    def validate_postcode(self, value):
+        return value.strip()
+
+    def validate_country(self, value):
+        return value.strip()
 
 
 class CreateOrderSerializer(serializers.Serializer):
@@ -73,6 +120,21 @@ class CreateOrderSerializer(serializers.Serializer):
     shipping = ShippingSerializer()
     promo_code = serializers.CharField(
         max_length=32, required=False, allow_blank=True, default=""
+    )
+    fulfilment = serializers.ChoiceField(
+        choices=Order.Fulfilment.choices, default=Order.Fulfilment.DELIVERY
+    )
+    pickup_store_id = serializers.PrimaryKeyRelatedField(
+        queryset=StoreLocation.objects.filter(
+            is_active=True, pickup_enabled=True
+        ),
+        source="pickup_store",
+        required=False,
+        allow_null=True,
+        write_only=True,
+        error_messages={
+            "does_not_exist": "Select a store that offers Click & Collect."
+        },
     )
 
     def validate_promo_code(self, value):
@@ -104,6 +166,34 @@ class CreateOrderSerializer(serializers.Serializer):
                 )
         return [merged[key] for key in order_keys]
 
+    def validate(self, attrs):
+        fulfilment = attrs.get("fulfilment", Order.Fulfilment.DELIVERY)
+        pickup_store = attrs.get("pickup_store")
+        if fulfilment == Order.Fulfilment.PICKUP:
+            if pickup_store is None:
+                raise serializers.ValidationError(
+                    {
+                        "pickup_store_id": (
+                            "Select a store for Click & Collect."
+                        )
+                    }
+                )
+        else:
+            if pickup_store is not None:
+                attrs["pickup_store"] = None
+            shipping = attrs.get("shipping") or {}
+            missing = {}
+            for field, label in (
+                ("address_line1", "Enter your address."),
+                ("city", "Enter your town or city."),
+                ("postcode", "Enter your postcode."),
+            ):
+                if not (shipping.get(field) or "").strip():
+                    missing[field] = label
+            if missing:
+                raise serializers.ValidationError({"shipping": missing})
+        return attrs
+
     @transaction.atomic
     def create(self, validated_data):
         user = self.context["user"]
@@ -119,6 +209,10 @@ class CreateOrderSerializer(serializers.Serializer):
         items = validated_data["items"]
         shipping_data = validated_data["shipping"]
         promo_code = validated_data.get("promo_code", "")
+        fulfilment = validated_data.get(
+            "fulfilment", Order.Fulfilment.DELIVERY
+        )
+        pickup_store = validated_data.get("pickup_store")
 
         subtotal = money(
             sum(
@@ -135,11 +229,14 @@ class CreateOrderSerializer(serializers.Serializer):
             if discount_rate
             else Decimal("0.00")
         )
-        shipping_cost = (
-            Decimal("0.00")
-            if subtotal - discount >= FREE_SHIPPING_THRESHOLD
-            else SHIPPING_COST
-        )
+        if fulfilment == Order.Fulfilment.PICKUP:
+            shipping_cost = Decimal("0.00")
+        else:
+            shipping_cost = (
+                Decimal("0.00")
+                if subtotal - discount >= FREE_SHIPPING_THRESHOLD
+                else SHIPPING_COST
+            )
         total = money(subtotal - discount + shipping_cost)
 
         order = Order.objects.create(
@@ -147,11 +244,13 @@ class CreateOrderSerializer(serializers.Serializer):
             order_number=generate_order_number(),
             email=shipping_data["email"],
             full_name=shipping_data["full_name"],
-            address_line1=shipping_data["address_line1"],
+            address_line1=shipping_data.get("address_line1", ""),
             address_line2=shipping_data.get("address_line2", ""),
-            city=shipping_data["city"],
-            postcode=shipping_data["postcode"],
+            city=shipping_data.get("city", ""),
+            postcode=shipping_data.get("postcode", ""),
             country=shipping_data.get("country") or "United Kingdom",
+            fulfilment=fulfilment,
+            pickup_store=pickup_store,
             promo_code=promo_code,
             subtotal=subtotal,
             discount=discount,
@@ -179,13 +278,25 @@ class CreateOrderSerializer(serializers.Serializer):
 
 
 class PaymentAttemptSerializer(serializers.Serializer):
-    cardholder_name = serializers.CharField(min_length=2, max_length=150)
-    card_number = serializers.CharField(max_length=23, write_only=True)
-    exp_month = serializers.IntegerField(min_value=1, max_value=12)
-    exp_year = serializers.IntegerField(min_value=2000, max_value=2100)
-    cvc = serializers.RegexField(
-        r"^\d{3,4}$", max_length=4, write_only=True
+    """Accept either raw card details, a saved payment method, or PayPal."""
+
+    saved_method_id = serializers.IntegerField(required=False, min_value=1)
+    method = serializers.ChoiceField(
+        choices=(
+            SavedPaymentMethod.MethodType.CARD,
+            SavedPaymentMethod.MethodType.PAYPAL,
+        ),
+        required=False,
+        default=SavedPaymentMethod.MethodType.CARD,
     )
+    cardholder_name = serializers.CharField(max_length=150, required=False)
+    card_number = serializers.CharField(max_length=23, write_only=True, required=False)
+    exp_month = serializers.IntegerField(min_value=1, max_value=12, required=False)
+    exp_year = serializers.IntegerField(min_value=2000, max_value=2100, required=False)
+    cvc = serializers.RegexField(r"^\d{3,4}$", max_length=4, write_only=True, required=False)
+
+    def validate_cardholder_name(self, value):
+        return value.strip()
 
     def validate_card_number(self, value):
         digits = re.sub(r"[\s-]", "", value)
@@ -196,12 +307,218 @@ class PaymentAttemptSerializer(serializers.Serializer):
         return digits
 
     def validate(self, attrs):
-        now = timezone.now()
-        if (attrs["exp_year"], attrs["exp_month"]) < (now.year, now.month):
+        saved_method_id = attrs.get("saved_method_id")
+        submitted_method = attrs.get("method", SavedPaymentMethod.MethodType.CARD)
+        has_card_data = any(
+            attrs.get(field) not in (None, "") for field in CARD_FIELDS
+        )
+
+        if saved_method_id is not None:
+            if has_card_data:
+                raise serializers.ValidationError(
+                    "Provide either a saved payment method or card details, not both."
+                )
+            user = self.context.get("user")
+            saved = (
+                SavedPaymentMethod.objects.filter(pk=saved_method_id, user=user).first()
+                if user is not None
+                else None
+            )
+            if saved is None:
+                raise serializers.ValidationError(
+                    {"saved_method_id": "This payment method is no longer available."}
+                )
+            attrs["saved_method"] = saved
+            attrs["payment_method"] = saved.method_type
+            return attrs
+
+        if submitted_method == SavedPaymentMethod.MethodType.PAYPAL:
+            if has_card_data:
+                raise serializers.ValidationError(
+                    "Card details cannot be combined with PayPal."
+                )
+            attrs["payment_method"] = SavedPaymentMethod.MethodType.PAYPAL
+            return attrs
+
+        missing = {
+            field: ["This field is required."]
+            for field in CARD_FIELDS
+            if attrs.get(field) in (None, "")
+        }
+        if missing:
+            raise serializers.ValidationError(missing)
+        validate_card_fields(attrs)
+        attrs["payment_method"] = SavedPaymentMethod.MethodType.CARD
+        return attrs
+
+
+class SavedPaymentMethodSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = SavedPaymentMethod
+        fields = (
+            "id",
+            "method_type",
+            "label",
+            "cardholder_name",
+            "card_brand",
+            "card_last4",
+            "exp_month",
+            "exp_year",
+            "paypal_email",
+            "is_default",
+            "created_at",
+        )
+        read_only_fields = fields
+
+
+class SavedPaymentMethodCreateSerializer(serializers.Serializer):
+    method_type = serializers.ChoiceField(
+        choices=SavedPaymentMethod.MethodType.choices,
+        default=SavedPaymentMethod.MethodType.CARD,
+    )
+    label = serializers.CharField(
+        max_length=60, required=False, allow_blank=True, default=""
+    )
+    make_default = serializers.BooleanField(required=False, default=False)
+    cardholder_name = serializers.CharField(
+        min_length=2, max_length=150, required=False
+    )
+    card_number = serializers.CharField(
+        max_length=23, write_only=True, required=False
+    )
+    exp_month = serializers.IntegerField(
+        min_value=1, max_value=12, required=False
+    )
+    exp_year = serializers.IntegerField(
+        min_value=2000, max_value=2100, required=False
+    )
+    cvc = serializers.RegexField(
+        r"^\d{3,4}$", max_length=4, write_only=True, required=False
+    )
+    paypal_email = serializers.EmailField(
+        max_length=254, required=False, allow_blank=True
+    )
+
+    def validate_cardholder_name(self, value):
+        return value.strip()
+
+    def validate_label(self, value):
+        return value.strip()
+
+    def validate_card_number(self, value):
+        digits = re.sub(r"[\s-]", "", value)
+        if not digits.isdigit() or not 13 <= len(digits) <= 19:
+            raise serializers.ValidationError("Enter a valid card number.")
+        if not luhn_valid(digits):
+            raise serializers.ValidationError("Enter a valid card number.")
+        return digits
+
+    def validate_paypal_email(self, value):
+        return value.strip().lower()
+
+    def validate(self, attrs):
+        user = self.context["user"]
+        method_type = attrs.get("method_type", SavedPaymentMethod.MethodType.CARD)
+
+        if user.payment_methods.count() >= MAX_SAVED_PAYMENT_METHODS:
             raise serializers.ValidationError(
-                {"exp_year": "This card has expired."}
+                f"You can save up to {MAX_SAVED_PAYMENT_METHODS} payment methods."
+            )
+
+        if method_type == SavedPaymentMethod.MethodType.PAYPAL:
+            if not attrs.get("paypal_email"):
+                raise serializers.ValidationError(
+                    {"paypal_email": "Enter the email address for your PayPal account."}
+                )
+            duplicate = user.payment_methods.filter(
+                method_type=SavedPaymentMethod.MethodType.PAYPAL,
+                paypal_email=attrs["paypal_email"],
+            ).exists()
+            if duplicate:
+                raise serializers.ValidationError(
+                    {"paypal_email": "This PayPal account is already saved."}
+                )
+            return attrs
+
+        card_fields = ("cardholder_name", "card_number", "exp_month", "exp_year", "cvc")
+        missing = {
+            field: ["This field is required."]
+            for field in card_fields
+            if attrs.get(field) in (None, "")
+        }
+        if missing:
+            raise serializers.ValidationError(missing)
+        validate_card_fields(attrs)
+
+        brand = detect_brand(attrs["card_number"])
+        last4 = attrs["card_number"][-4:]
+        duplicate = user.payment_methods.filter(
+            method_type=SavedPaymentMethod.MethodType.CARD,
+            card_brand=brand,
+            card_last4=last4,
+            exp_month=attrs["exp_month"],
+            exp_year=attrs["exp_year"],
+        ).exists()
+        if duplicate:
+            raise serializers.ValidationError(
+                {"card_number": "This card is already saved."}
             )
         return attrs
+
+    @transaction.atomic
+    def create(self, validated_data):
+        user = self.context["user"]
+        method_type = validated_data["method_type"]
+        make_default = validated_data.get("make_default", False)
+        has_existing = user.payment_methods.exists()
+        is_default = make_default or not has_existing
+
+        if is_default:
+            user.payment_methods.filter(is_default=True).update(is_default=False)
+
+        token_prefix = (
+            "pm_mock_paypal_"
+            if method_type == SavedPaymentMethod.MethodType.PAYPAL
+            else "pm_mock_card_"
+        )
+        token = f"{token_prefix}{secrets.token_hex(12)}"
+
+        if method_type == SavedPaymentMethod.MethodType.PAYPAL:
+            method = SavedPaymentMethod(
+                user=user,
+                method_type=method_type,
+                label=validated_data.get("label", ""),
+                paypal_email=validated_data["paypal_email"],
+                token=token,
+                is_default=is_default,
+            )
+        else:
+            digits = validated_data["card_number"]
+            method = SavedPaymentMethod(
+                user=user,
+                method_type=method_type,
+                label=validated_data.get("label", ""),
+                cardholder_name=validated_data["cardholder_name"],
+                card_brand=detect_brand(digits),
+                card_last4=digits[-4:],
+                exp_month=validated_data["exp_month"],
+                exp_year=validated_data["exp_year"],
+                token=token,
+                is_default=is_default,
+            )
+        try:
+            method.save()
+        except IntegrityError:
+            # A concurrent request made another method default first.
+            if is_default:
+                user.payment_methods.filter(is_default=True).exclude(
+                    pk=method.pk
+                ).update(is_default=False)
+                method.is_default = True
+                method.save(update_fields=["is_default"])
+            else:
+                raise
+        return method
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -223,6 +540,7 @@ class PaymentSerializer(serializers.ModelSerializer):
         fields = (
             "id",
             "provider",
+            "method",
             "status",
             "amount",
             "currency",
@@ -237,6 +555,7 @@ class PaymentSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     payment = serializers.SerializerMethodField()
+    pickup_store = StoreBriefSerializer(read_only=True)
 
     class Meta:
         model = Order
@@ -250,6 +569,8 @@ class OrderSerializer(serializers.ModelSerializer):
             "city",
             "postcode",
             "country",
+            "fulfilment",
+            "pickup_store",
             "promo_code",
             "subtotal",
             "discount",

@@ -222,6 +222,7 @@ export const Navbar = () => {
           </Link>
         </p>
         <div className="utility-right">
+          <Link to="/stores">Store locator</Link>
           <Link to="/help">Help</Link>
           <Link to="/help/delivery">Orders &amp; Returns</Link>
         </div>
@@ -418,6 +419,10 @@ export const Navbar = () => {
               <Link to="/wishlist" onClick={() => setMenuOpen(false)}>
                 <ion-icon name="heart-outline"></ion-icon>
                 Wishlist
+              </Link>
+              <Link to="/stores" onClick={() => setMenuOpen(false)}>
+                <ion-icon name="storefront-outline"></ion-icon>
+                Store locator
               </Link>
               <Link to="/help" onClick={() => setMenuOpen(false)}>
                 <ion-icon name="help-circle-outline"></ion-icon>

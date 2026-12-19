@@ -1,8 +1,47 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useStore } from "../context/StoreContext";
 import { extractErrorMessage, paymentsApi } from "../lib/api";
+
+const MONTHS = Array.from({ length: 12 }, (_, index) => ({
+  value: String(index + 1),
+  label: String(index + 1).padStart(2, "0"),
+}));
+const EXPIRY_YEARS = Array.from({ length: 16 }, (_, index) =>
+  String(new Date().getFullYear() + index),
+);
+
+const emptyCardForm = {
+  cardholderName: "",
+  cardNumber: "",
+  expMonth: "",
+  expYear: "",
+  cvc: "",
+  label: "",
+  makeDefault: false,
+};
+const emptyPaypalForm = {
+  paypalEmail: "",
+  label: "",
+  makeDefault: false,
+};
+
+const savedMethodTitle = (method) =>
+  method.method_type === "paypal"
+    ? "PayPal"
+    : `${method.card_brand || "Card"} •••• ${method.card_last4}`;
+
+const savedMethodMeta = (method) => {
+  if (method.method_type === "paypal") {
+    return method.paypal_email;
+  }
+  const expiry =
+    method.exp_month && method.exp_year
+      ? `Expires ${String(method.exp_month).padStart(2, "0")}/${method.exp_year}`
+      : "";
+  return expiry;
+};
 
 const formatOrderDate = (value) => {
   if (!value) return "";
@@ -74,6 +113,16 @@ export const Account = () => {
   const [ordersError, setOrdersError] = useState("");
   const [ordersLoadedFor, setOrdersLoadedFor] = useState(null);
 
+  const [savedMethods, setSavedMethods] = useState([]);
+  const [methodsError, setMethodsError] = useState("");
+  const [methodsLoadedFor, setMethodsLoadedFor] = useState(null);
+  const [methodsRefreshKey, setMethodsRefreshKey] = useState(0);
+  const [newMethodType, setNewMethodType] = useState("card");
+  const [cardForm, setCardForm] = useState(emptyCardForm);
+  const [paypalForm, setPaypalForm] = useState(emptyPaypalForm);
+  const [savingMethod, setSavingMethod] = useState(false);
+  const [methodFormError, setMethodFormError] = useState("");
+
   useEffect(() => {
     if (!user) return undefined;
     let active = true;
@@ -103,24 +152,157 @@ export const Account = () => {
 
   const ordersLoading = Boolean(user) && ordersLoadedFor !== user.id;
   const visibleOrdersError = ordersLoadedFor === user?.id ? ordersError : "";
+  const methodsLoading = Boolean(user) && methodsLoadedFor !== user.id;
 
-  const savedCards = useMemo(() => {
-    const seen = new Set();
-    const cards = [];
-    for (const order of orders) {
-      const payment = order.payment;
-      if (!payment || !payment.card_last4) continue;
-      const key = `${payment.card_brand}-${payment.card_last4}`;
-      if (seen.has(key)) continue;
-      seen.add(key);
-      cards.push({
-        key,
-        brand: payment.card_brand || "Card",
-        last4: payment.card_last4,
-      });
+  useEffect(() => {
+    if (!user) return undefined;
+    let active = true;
+    const load = async () => {
+      try {
+        const data = await paymentsApi.savedMethods();
+        if (!active) return;
+        setSavedMethods(Array.isArray(data) ? data : []);
+        setMethodsError("");
+      } catch (error) {
+        if (!active) return;
+        setSavedMethods([]);
+        setMethodsError(
+          extractErrorMessage(
+            error,
+            "Unable to load your saved payment methods right now.",
+          ),
+        );
+      } finally {
+        if (active) setMethodsLoadedFor(user.id);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, [user, methodsRefreshKey]);
+
+  const refreshSavedMethods = useCallback(() => {
+    setMethodsError("");
+    setMethodsLoadedFor(null);
+    setMethodsRefreshKey((key) => key + 1);
+  }, []);
+
+  const updateCardForm = (event) => {
+    const { name, value, type, checked } = event.target;
+    setCardForm((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const updatePaypalForm = (event) => {
+    const { name, value, type, checked } = event.target;
+    setPaypalForm((current) => ({
+      ...current,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  const handleSavedCardNumber = (event) => {
+    const digits = event.target.value.replace(/\D/g, "").slice(0, 19);
+    setCardForm((current) => ({
+      ...current,
+      cardNumber: digits.replace(/(.{4})/g, "$1 ").trim(),
+    }));
+  };
+
+  const handleSavedCvc = (event) => {
+    setCardForm((current) => ({
+      ...current,
+      cvc: event.target.value.replace(/\D/g, "").slice(0, 4),
+    }));
+  };
+
+  const fillDemoSavedCard = () => {
+    setCardForm({
+      cardholderName: user?.full_name || "Demo Fan",
+      cardNumber: "4242 4242 4242 4242",
+      expMonth: "12",
+      expYear: String(new Date().getFullYear() + 5),
+      cvc: "123",
+      label: "",
+      makeDefault: false,
+    });
+    setMethodFormError("");
+  };
+
+  const handleSaveMethod = async (event) => {
+    event.preventDefault();
+    setMethodFormError("");
+    setSavingMethod(true);
+    try {
+      let saved;
+      if (newMethodType === "card") {
+        saved = await paymentsApi.addSavedMethod({
+          method_type: "card",
+          label: cardForm.label.trim(),
+          make_default: cardForm.makeDefault,
+          cardholder_name:
+            cardForm.cardholderName.trim() ||
+            user?.full_name?.trim() ||
+            "United supporter",
+          card_number: cardForm.cardNumber,
+          exp_month: Number(cardForm.expMonth),
+          exp_year: Number(cardForm.expYear),
+          cvc: cardForm.cvc,
+        });
+        setCardForm(emptyCardForm);
+      } else {
+        saved = await paymentsApi.addSavedMethod({
+          method_type: "paypal",
+          label: paypalForm.label.trim(),
+          make_default: paypalForm.makeDefault,
+          paypal_email:
+            paypalForm.paypalEmail.trim() || user?.email || "",
+        });
+        setPaypalForm(emptyPaypalForm);
+      }
+      notify(`${savedMethodTitle(saved)} saved for faster checkout`);
+      refreshSavedMethods();
+    } catch (error) {
+      setMethodFormError(
+        extractErrorMessage(
+          error,
+          "We couldn't save that payment method. Please check the details and try again.",
+        ),
+      );
+    } finally {
+      setSavingMethod(false);
     }
-    return cards;
-  }, [orders]);
+  };
+
+  const handleMakeDefault = async (method) => {
+    try {
+      await paymentsApi.setDefaultSavedMethod(method.id);
+      notify(`${savedMethodTitle(method)} is now your default payment method`);
+      refreshSavedMethods();
+    } catch (error) {
+      notify(
+        extractErrorMessage(
+          error,
+          "We couldn't update your default payment method.",
+        ),
+      );
+    }
+  };
+
+  const handleRemoveMethod = async (method) => {
+    try {
+      await paymentsApi.deleteSavedMethod(method.id);
+      notify(`${savedMethodTitle(method)} removed`);
+      refreshSavedMethods();
+    } catch (error) {
+      notify(
+        extractErrorMessage(error, "We couldn't remove that payment method."),
+      );
+    }
+  };
 
   const afterAuth = (welcomeUser) => {
     const firstName = (
@@ -297,30 +479,301 @@ export const Account = () => {
             </button>
           </div>
 
-          <div className="account-card">
-            <h2>Payment methods</h2>
-            {savedCards.length > 0 ? (
+          <div className="account-card account-card--methods">
+            <div className="account-card-head">
+              <h2>Payment methods</h2>
+              {methodsLoading && (
+                <span className="payment-spinner" aria-hidden="true" />
+              )}
+            </div>
+
+            {methodsLoadedFor === user.id && methodsError && (
+              <div className="payment-error" role="alert">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>{methodsError}</span>
+              </div>
+            )}
+
+            {methodsLoadedFor === user.id && savedMethods.length > 0 ? (
               <ul className="saved-cards">
-                {savedCards.map((card) => (
-                  <li key={card.key}>
+                {savedMethods.map((method) => (
+                  <li key={method.id} className="saved-method-row">
                     <span className="saved-card-brand">
-                      <ion-icon name="card-outline"></ion-icon>
-                      {card.brand}
+                      <ion-icon
+                        name={
+                          method.method_type === "paypal"
+                            ? "logo-paypal"
+                            : "card-outline"
+                        }
+                      ></ion-icon>
+                      {savedMethodTitle(method)}
                     </span>
-                    <span>•••• {card.last4}</span>
+                    <span className="saved-method-meta">
+                      {[savedMethodMeta(method), method.label]
+                        .filter(Boolean)
+                        .join(" · ") || "Saved for faster checkout"}
+                    </span>
+                    <span className="saved-method-actions">
+                      {method.is_default ? (
+                        <span className="saved-method-default">
+                          <ion-icon name="checkmark-circle-outline"></ion-icon>
+                          Default
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="text-link text-link--small"
+                          onClick={() => handleMakeDefault(method)}
+                        >
+                          Make default
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="text-link text-link--small saved-method-remove"
+                        onClick={() => handleRemoveMethod(method)}
+                        aria-label={`Remove ${savedMethodTitle(method)}`}
+                      >
+                        Remove
+                      </button>
+                    </span>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="account-empty">
-                No saved cards yet. Cards used at checkout are shown here as
-                brand and last four digits only.
-              </p>
+              !methodsLoading && (
+                <p className="account-empty">
+                  No saved payment methods yet. Save a card or PayPal account
+                  below to check out faster next time.
+                </p>
+              )
             )}
+
+            <form className="saved-method-form" onSubmit={handleSaveMethod}>
+              <h3>Add a payment method</h3>
+              <div
+                className="saved-method-type-toggle"
+                role="radiogroup"
+                aria-label="Payment method type"
+              >
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={newMethodType === "card"}
+                  className={newMethodType === "card" ? "is-active" : ""}
+                  onClick={() => {
+                    setNewMethodType("card");
+                    setMethodFormError("");
+                  }}
+                >
+                  <ion-icon name="card-outline"></ion-icon>
+                  Card
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={newMethodType === "paypal"}
+                  className={newMethodType === "paypal" ? "is-active" : ""}
+                  onClick={() => {
+                    setNewMethodType("paypal");
+                    setMethodFormError("");
+                  }}
+                >
+                  <ion-icon name="logo-paypal"></ion-icon>
+                  PayPal
+                </button>
+              </div>
+
+              {newMethodType === "card" ? (
+                <div className="payment-field-grid">
+                  <label className="payment-field payment-field--full">
+                    <span className="field-label">Name on card</span>
+                    <input
+                      type="text"
+                      name="cardholderName"
+                      value={cardForm.cardholderName}
+                      onChange={updateCardForm}
+                      autoComplete="cc-name"
+                      placeholder={user.full_name || "Name as it appears on card"}
+                      required
+                      minLength={2}
+                      maxLength={150}
+                    />
+                  </label>
+                  <label className="payment-field payment-field--full">
+                    <span className="field-label">Card number</span>
+                    <div className="payment-input-icon">
+                      <ion-icon name="card-outline"></ion-icon>
+                      <input
+                        type="text"
+                        name="cardNumber"
+                        value={cardForm.cardNumber}
+                        onChange={handleSavedCardNumber}
+                        inputMode="numeric"
+                        autoComplete="cc-number"
+                        placeholder="1234 5678 9012 3456"
+                        required
+                        maxLength={23}
+                      />
+                    </div>
+                  </label>
+                  <label className="payment-field">
+                    <span className="field-label">Expiry month</span>
+                    <select
+                      name="expMonth"
+                      value={cardForm.expMonth}
+                      onChange={updateCardForm}
+                      autoComplete="cc-exp-month"
+                      required
+                    >
+                      <option value="" disabled>
+                        MM
+                      </option>
+                      {MONTHS.map((month) => (
+                        <option key={month.value} value={month.value}>
+                          {month.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="payment-field">
+                    <span className="field-label">Expiry year</span>
+                    <select
+                      name="expYear"
+                      value={cardForm.expYear}
+                      onChange={updateCardForm}
+                      autoComplete="cc-exp-year"
+                      required
+                    >
+                      <option value="" disabled>
+                        YYYY
+                      </option>
+                      {EXPIRY_YEARS.map((year) => (
+                        <option key={year} value={year}>
+                          {year}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="payment-field">
+                    <span className="field-label">CVC</span>
+                    <input
+                      type="text"
+                      name="cvc"
+                      value={cardForm.cvc}
+                      onChange={handleSavedCvc}
+                      inputMode="numeric"
+                      autoComplete="cc-csc"
+                      placeholder="123"
+                      required
+                      minLength={3}
+                      maxLength={4}
+                    />
+                  </label>
+                  <label className="payment-field">
+                    <span className="field-label">
+                      Nickname <em>Optional</em>
+                    </span>
+                    <input
+                      type="text"
+                      name="label"
+                      value={cardForm.label}
+                      onChange={updateCardForm}
+                      placeholder="Matchday card"
+                      maxLength={60}
+                    />
+                  </label>
+                </div>
+              ) : (
+                <div className="payment-field-grid">
+                  <label className="payment-field payment-field--full">
+                    <span className="field-label">PayPal email</span>
+                    <input
+                      type="email"
+                      name="paypalEmail"
+                      value={paypalForm.paypalEmail}
+                      onChange={updatePaypalForm}
+                      autoComplete="email"
+                      placeholder={user.email || "you@example.com"}
+                      maxLength={254}
+                      required
+                    />
+                  </label>
+                  <label className="payment-field payment-field--full">
+                    <span className="field-label">
+                      Nickname <em>Optional</em>
+                    </span>
+                    <input
+                      type="text"
+                      name="label"
+                      value={paypalForm.label}
+                      onChange={updatePaypalForm}
+                      placeholder="Personal PayPal"
+                      maxLength={60}
+                    />
+                  </label>
+                </div>
+              )}
+
+              <div className="saved-method-form-row">
+                <label className="checkbox-row">
+                  <input
+                    type="checkbox"
+                    name="makeDefault"
+                    checked={
+                      newMethodType === "card"
+                        ? cardForm.makeDefault
+                        : paypalForm.makeDefault
+                    }
+                    onChange={
+                      newMethodType === "card"
+                        ? updateCardForm
+                        : updatePaypalForm
+                    }
+                  />
+                  Make this my default
+                </label>
+                {newMethodType === "card" && (
+                  <button
+                    type="button"
+                    className="payment-demo-fill"
+                    onClick={fillDemoSavedCard}
+                  >
+                    Use demo card
+                  </button>
+                )}
+              </div>
+
+              {methodFormError && (
+                <div className="payment-error" role="alert">
+                  <ion-icon name="alert-circle-outline"></ion-icon>
+                  <span>{methodFormError}</span>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn-utd"
+                disabled={savingMethod}
+              >
+                {savingMethod ? (
+                  <>
+                    <span className="payment-spinner" aria-hidden="true" />
+                    Saving…
+                  </>
+                ) : (
+                  <>
+                    <ion-icon name="bookmark-outline"></ion-icon>
+                    Save payment method
+                  </>
+                )}
+              </button>
+            </form>
+
             <p className="account-security-note">
               <ion-icon name="shield-checkmark-outline"></ion-icon>
               For your security, full card numbers and CVC codes are never
-              stored.
+              stored. Only the card brand, last four digits and expiry are kept.
             </p>
           </div>
 
