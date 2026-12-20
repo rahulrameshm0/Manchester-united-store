@@ -258,12 +258,16 @@ SIMPLE_JWT = {
 }
 
 # Payments
-# The bundled gateway is a demo mock. "card" and "paypal" can be toggled per
+# The bundled gateway is a demo mock. Available methods can be toggled per
 # environment; raw card data is validated in memory and never stored.
 PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "mock")
 PAYMENT_ENABLED_METHODS = env_list(
-    "PAYMENT_ENABLED_METHODS", "card,paypal,cod"
+    "PAYMENT_ENABLED_METHODS", "card,paypal,razorpay,cod"
 )
+
+# Razorpay Checkout (optional). Without keys, Razorpay runs in demo mode.
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "")
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "")
 
 # Brute-force protection
 LOGIN_MAX_ATTEMPTS = env_int("LOGIN_MAX_ATTEMPTS", 5)

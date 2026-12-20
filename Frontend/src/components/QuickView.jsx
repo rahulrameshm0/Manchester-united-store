@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
-import { formatPrice } from "../data/products";
+import { useCurrency } from "../context/CurrencyContext";
 import { useStore } from "../context/StoreContext";
 
 export const QuickView = ({ product, onClose }) => {
   const { addToCart, toggleWishlist, wishlist } = useStore();
+  const { formatPrice } = useCurrency();
   const [size, setSize] = useState(
     product.sizes.length === 1 ? product.sizes[0] : "",
   );

@@ -234,6 +234,10 @@ export const storesApi = {
     request(`/stores/${encodeURIComponent(slug)}/`, { auth: false }),
 };
 
+export const currencyApi = {
+  list: () => request("/payments/currencies/", { auth: false }),
+};
+
 export const paymentsApi = {
   methods: () => request("/payments/methods/", { auth: false }),
   savedMethods: () => request("/payments/saved-methods/"),
@@ -249,6 +253,10 @@ export const paymentsApi = {
       method: "POST",
       body: payload,
       headers: idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {},
+    }),
+  createRazorpayOrder: (orderNumber) =>
+    request(`/payments/orders/${encodeURIComponent(orderNumber)}/razorpay/`, {
+      method: "POST",
     }),
   getOrder: (orderNumber) =>
     request(`/payments/orders/${encodeURIComponent(orderNumber)}/`),

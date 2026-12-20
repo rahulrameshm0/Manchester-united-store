@@ -5,6 +5,7 @@ import { Footer } from "./components/Footer";
 import { BackToTop } from "./components/BackToTop";
 import { StoreProvider, useStore } from "./context/StoreContext";
 import { AuthProvider } from "./context/AuthContext";
+import { CurrencyProvider } from "./context/CurrencyContext";
 import { Dashboard } from "./pages/Dashboard";
 import { Jerseys } from "./pages/Jerseys";
 import { NewIn } from "./pages/NewIn";
@@ -51,36 +52,38 @@ function App() {
   return (
     <AuthProvider>
       <StoreProvider>
-        <BrowserRouter>
-          <ScrollToTop />
-          <Navbar />
-          <main className="site-main">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/new-in" element={<NewIn />} />
-              <Route path="/jerseys" element={<Jerseys />} />
-              <Route path="/trainingwear" element={<Trainingwear />} />
-              <Route path="/new-fashion" element={<NewFashion />} />
-              <Route path="/retro" element={<Retro />} />
-              <Route path="/accessories" element={<Accessories />} />
-              <Route path="/gifts" element={<Gifts />} />
-              <Route path="/auctions" element={<Auctions />} />
-              <Route path="/sale" element={<Sale />} />
-              <Route path="/product/:id" element={<Product />} />
-              <Route path="/cart" element={<Cart />} />
-              <Route path="/wishlist" element={<Wishlist />} />
-              <Route path="/account" element={<Account />} />
-              <Route path="/search" element={<Search />} />
-              <Route path="/stores" element={<Stores />} />
-              <Route path="/help" element={<Help />} />
-              <Route path="/help/:topic" element={<Help />} />
-              <Route path="*" element={<NotFound />} />
-            </Routes>
-          </main>
-          <Footer />
-          <Toast />
-          <BackToTop />
-        </BrowserRouter>
+        <CurrencyProvider>
+          <BrowserRouter>
+            <ScrollToTop />
+            <Navbar />
+            <main className="site-main">
+              <Routes>
+                <Route path="/" element={<Dashboard />} />
+                <Route path="/new-in" element={<NewIn />} />
+                <Route path="/jerseys" element={<Jerseys />} />
+                <Route path="/trainingwear" element={<Trainingwear />} />
+                <Route path="/new-fashion" element={<NewFashion />} />
+                <Route path="/retro" element={<Retro />} />
+                <Route path="/accessories" element={<Accessories />} />
+                <Route path="/gifts" element={<Gifts />} />
+                <Route path="/auctions" element={<Auctions />} />
+                <Route path="/sale" element={<Sale />} />
+                <Route path="/product/:id" element={<Product />} />
+                <Route path="/cart" element={<Cart />} />
+                <Route path="/wishlist" element={<Wishlist />} />
+                <Route path="/account" element={<Account />} />
+                <Route path="/search" element={<Search />} />
+                <Route path="/stores" element={<Stores />} />
+                <Route path="/help" element={<Help />} />
+                <Route path="/help/:topic" element={<Help />} />
+                <Route path="*" element={<NotFound />} />
+              </Routes>
+            </main>
+            <Footer />
+            <Toast />
+            <BackToTop />
+          </BrowserRouter>
+        </CurrencyProvider>
       </StoreProvider>
     </AuthProvider>
   );

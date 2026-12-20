@@ -5,6 +5,11 @@ from . import views
 urlpatterns = [
     path("methods/", views.PaymentMethodsView.as_view(), name="payment-methods"),
     path(
+        "currencies/",
+        views.CurrencyListView.as_view(),
+        name="payment-currencies",
+    ),
+    path(
         "saved-methods/",
         views.SavedPaymentMethodListCreateView.as_view(),
         name="saved-payment-method-list",
@@ -24,6 +29,11 @@ urlpatterns = [
         "orders/<str:order_number>/",
         views.OrderDetailView.as_view(),
         name="order-detail",
+    ),
+    path(
+        "orders/<str:order_number>/razorpay/",
+        views.RazorpayOrderView.as_view(),
+        name="order-razorpay",
     ),
     path(
         "orders/<str:order_number>/pay/",

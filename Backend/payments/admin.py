@@ -76,6 +76,7 @@ class OrderAdmin(admin.ModelAdmin):
         "total",
         "currency",
         "idempotency_key",
+        "razorpay_order_id",
         "created_at",
         "updated_at",
         "paid_at",

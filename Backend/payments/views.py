@@ -1,3 +1,5 @@
+import secrets
+
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
@@ -6,7 +8,19 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
+from .currency import (
+    BASE_CURRENCY,
+    currency_catalog,
+    supported_currency_codes,
+)
 from .gateway import available_methods, enabled_method_ids, get_gateway
+from .razorpay import (
+    RazorpayError,
+    create_razorpay_order,
+    razorpay_configured,
+    razorpay_key_id,
+    verify_razorpay_signature,
+)
 from .models import Order, Payment, SavedPaymentMethod
 from .serializers import (
     CreateOrderSerializer,
@@ -41,9 +55,14 @@ class PaymentMethodsView(APIView):
     def get(self, request):
         gateway = get_gateway()
         demo_mode = gateway.provider == "mock"
+        methods = available_methods()
+        rzp_configured = razorpay_configured()
+        for method in methods:
+            if method["id"] == "razorpay":
+                method["demo"] = not rzp_configured
         return Response(
             {
-                "currency": "GBP",
+                "currency": BASE_CURRENCY,
                 "provider": gateway.provider,
                 "demo_mode": demo_mode,
                 "note": (
@@ -51,11 +70,30 @@ class PaymentMethodsView(APIView):
                     if demo_mode
                     else "Payments are processed by the configured gateway."
                 ),
-                "methods": available_methods(),
+                "methods": methods,
+                "razorpay": {
+                    "configured": rzp_configured,
+                    "demo_mode": not rzp_configured,
+                },
+                "currencies": supported_currency_codes(),
                 "test_cards": {
                     "success": "4242424242424242",
                     "declined": "4000000000000002",
                 },
+            }
+        )
+
+
+class CurrencyListView(APIView):
+    """Public currency catalogue with indicative GBP conversion rates."""
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        return Response(
+            {
+                "base": BASE_CURRENCY,
+                "currencies": currency_catalog(),
             }
         )
 
@@ -123,6 +161,79 @@ class OrderDetailView(APIView):
             order_number=order_number,
         )
         return Response(OrderSerializer(order).data)
+
+
+class RazorpayOrderView(APIView):
+    """Create (or simulate) a Razorpay order for an existing pending order."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    def post(self, request, order_number):
+        if "razorpay" not in enabled_method_ids():
+            return Response(
+                {"detail": "Razorpay is not available right now."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        order = get_object_or_404(
+            user_orders(request.user), order_number=order_number
+        )
+        if order.status != Order.Status.PENDING:
+            return Response(
+                {"detail": "This order can no longer be paid online."},
+                status=status.HTTP_409_CONFLICT,
+            )
+
+        base_payload = {
+            "provider": "razorpay",
+            "name": "United Store",
+            "description": f"Order {order.order_number}",
+            "prefill": {
+                "name": order.full_name,
+                "email": order.email,
+            },
+            "notes": {"order_number": order.order_number},
+            "amount": int(order.total * 100),
+            "currency": order.currency,
+        }
+
+        if not razorpay_configured():
+            return Response(
+                {
+                    **base_payload,
+                    "demo_mode": True,
+                    "key_id": "",
+                    "razorpay_order_id": f"rzp_demo_{order.order_number}",
+                }
+            )
+
+        try:
+            created = create_razorpay_order(
+                order.total,
+                order.currency,
+                order.order_number,
+                notes={"order_number": order.order_number},
+            )
+        except RazorpayError as exc:
+            return Response(
+                {"detail": str(exc)}, status=status.HTTP_502_BAD_GATEWAY
+            )
+
+        Order.objects.filter(pk=order.pk).update(
+            razorpay_order_id=created["id"]
+        )
+        return Response(
+            {
+                **base_payload,
+                "demo_mode": False,
+                "key_id": razorpay_key_id(),
+                "razorpay_order_id": created["id"],
+                "amount": created.get("amount", base_payload["amount"]),
+                "currency": created.get("currency", order.currency),
+            }
+        )
 
 
 class OrderPayView(APIView):
@@ -193,6 +304,71 @@ class OrderPayView(APIView):
                     currency=order.currency,
                 )
                 order.mark_confirmed()
+                return Response(
+                    OrderSerializer(fresh_order(order)).data,
+                    status=status.HTTP_200_OK,
+                )
+
+            if method_type == "razorpay":
+                if razorpay_configured():
+                    rzp_order_id = (
+                        payment_data.get("razorpay_order_id") or ""
+                    ).strip()
+                    rzp_payment_id = (
+                        payment_data.get("razorpay_payment_id") or ""
+                    ).strip()
+                    rzp_signature = (
+                        payment_data.get("razorpay_signature") or ""
+                    ).strip()
+                    if not (
+                        rzp_order_id
+                        and rzp_payment_id
+                        and rzp_signature
+                    ):
+                        return Response(
+                            {
+                                "detail": (
+                                    "Complete the Razorpay checkout before confirming payment."
+                                )
+                            },
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    if rzp_order_id != order.razorpay_order_id:
+                        return Response(
+                            {"detail": "Razorpay order mismatch."},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    if not verify_razorpay_signature(
+                        rzp_order_id, rzp_payment_id, rzp_signature
+                    ):
+                        return Response(
+                            {"detail": "Razorpay payment verification failed."},
+                            status=status.HTTP_400_BAD_REQUEST,
+                        )
+                    Payment.objects.create(
+                        order=order,
+                        provider="razorpay",
+                        method="razorpay",
+                        status=Payment.Status.SUCCEEDED,
+                        amount=order.total,
+                        currency=order.currency,
+                        card_brand="Razorpay",
+                        transaction_id=rzp_payment_id,
+                    )
+                else:
+                    Payment.objects.create(
+                        order=order,
+                        provider="razorpay",
+                        method="razorpay",
+                        status=Payment.Status.SUCCEEDED,
+                        amount=order.total,
+                        currency=order.currency,
+                        card_brand="Razorpay",
+                        transaction_id=(
+                            f"rzp_demo_{secrets.token_hex(8)}"
+                        ),
+                    )
+                order.mark_paid()
                 return Response(
                     OrderSerializer(fresh_order(order)).data,
                     status=status.HTTP_200_OK,

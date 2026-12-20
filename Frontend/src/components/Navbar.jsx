@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { PRODUCTS, formatPrice } from "../data/products";
+import { PRODUCTS } from "../data/products";
 import { useStore } from "../context/StoreContext";
+import { useCurrency } from "../context/CurrencyContext";
+import { CurrencyMenu } from "./CurrencyMenu";
 
 const NAV_LINKS = [
   { label: "New In", to: "/new-in" },
@@ -142,6 +144,7 @@ const megaProductsFor = (to) => {
 
 export const Navbar = () => {
   const { cartCount, wishlistCount } = useStore();
+  const { formatPrice } = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [hoveredMenu, setHoveredMenu] = useState(null);
@@ -224,6 +227,7 @@ export const Navbar = () => {
           </Link>
         </p>
         <div className="utility-right">
+          <CurrencyMenu />
           <Link to="/stores">Store locator</Link>
           <Link to="/help">Help</Link>
           <Link to="/help/delivery">Orders &amp; Returns</Link>
@@ -422,6 +426,7 @@ export const Navbar = () => {
               </ul>
             </nav>
             <div className="drawer-footer">
+              <CurrencyMenu variant="drawer" />
               <Link to="/account" onClick={() => setMenuOpen(false)}>
                 <ion-icon name="person-outline"></ion-icon>
                 My Account

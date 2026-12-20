@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { PaymentSection } from "../components/PaymentSection";
-import { formatPrice } from "../data/products";
+import { useCurrency } from "../context/CurrencyContext";
 import { useStore } from "../context/StoreContext";
 
 const FREE_SHIPPING_THRESHOLD = 50;
@@ -17,6 +17,7 @@ export const Cart = () => {
     clearCart,
     notify,
   } = useStore();
+  const { formatPrice, formatMoney } = useCurrency();
   const [searchParams] = useSearchParams();
   const [checkoutOpen, setCheckoutOpen] = useState(
     () => searchParams.get("checkout") === "1",
@@ -62,7 +63,7 @@ export const Cart = () => {
     const isCashOnDelivery =
       payment?.method === "cod" || orderPlaced.status === "confirmed";
     const paymentLabel = isCashOnDelivery
-      ? `Cash on Delivery · ${formatPrice(Number(orderPlaced.total))} due on delivery`
+      ? `Cash on Delivery · ${formatMoney(Number(orderPlaced.total), orderPlaced.currency)} due on delivery`
       : payment
         ? payment.card_last4
           ? `${payment.card_brand} ending ${payment.card_last4}`
@@ -81,7 +82,7 @@ export const Cart = () => {
         </h1>
         <p>
           Order <strong>{orderPlaced.order_number}</strong> ·{" "}
-          {formatPrice(Number(orderPlaced.total))}
+          {formatMoney(Number(orderPlaced.total), orderPlaced.currency)}
         </p>
         {payment && (
           <p className="payment-success-card">
@@ -110,7 +111,7 @@ export const Cart = () => {
         )}
         <p>
           {isCashOnDelivery
-            ? `Your order is confirmed. Please have ${formatPrice(Number(orderPlaced.total))} in cash ready when your order is delivered. No payment has been taken online.`
+            ? `Your order is confirmed. Please have ${formatMoney(Number(orderPlaced.total), orderPlaced.currency)} in cash ready when your order is delivered. No payment has been taken online.`
             : "Your payment was processed securely. This is a demo storefront, so no real payment has been taken — a confirmation email would normally be on its way."}
         </p>
         <div className="not-found-actions">
@@ -195,8 +196,8 @@ export const Cart = () => {
                     }
                   ></ion-icon>
                   {remainingForFreeShipping > 0
-                    ? `You're ${formatPrice(remainingForFreeShipping)} away from free UK delivery`
-                    : "You've unlocked free UK delivery"}
+                    ? `You're ${formatPrice(remainingForFreeShipping)} away from free delivery`
+                    : "You've unlocked free delivery"}
                 </span>
                 <span>
                   {formatPrice(Math.min(discountedSubtotal, FREE_SHIPPING_THRESHOLD))} /{" "}
@@ -343,6 +344,7 @@ export const Cart = () => {
               <span>Mastercard</span>
               <span>AMEX</span>
               <span>PayPal</span>
+              <span>Razorpay</span>
               <span>Cash on Delivery</span>
             </div>
             <p className="summary-note">

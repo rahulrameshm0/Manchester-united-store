@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { AUCTIONS, formatPrice } from "../data/products";
+import { AUCTIONS } from "../data/products";
+import { useCurrency } from "../context/CurrencyContext";
 import { useStore } from "../context/StoreContext";
 
 const formatRemaining = (milliseconds) => {
@@ -20,6 +21,7 @@ const PAGE_LOADED_AT = Date.now();
 
 export const Auctions = () => {
   const { notify } = useStore();
+  const { formatPrice, currency, rate } = useCurrency();
   const [now, setNow] = useState(PAGE_LOADED_AT);
   const [auctions, setAuctions] = useState(() =>
     AUCTIONS.map((auction) => ({
@@ -112,21 +114,25 @@ export const Auctions = () => {
                   onSubmit={(event) => placeBid(event, auction)}
                 >
                   <label className="field-label" htmlFor={`bid-${auction.id}`}>
-                    Your bid (£)
+                    Your bid ({currency})
                   </label>
                   <div>
                     <input
                       id={`bid-${auction.id}`}
                       type="number"
-                      min={auction.currentBid + 1}
-                      step="10"
-                      value={auction.bidDraft}
+                      min={Math.ceil((auction.currentBid + 1) * rate)}
+                      step={Math.max(1, Math.round(10 * rate))}
+                      value={Math.round(Number(auction.bidDraft) * rate)}
                       disabled={ended}
                       onChange={(event) =>
                         setAuctions((current) =>
                           current.map((item) =>
                             item.id === auction.id
-                              ? { ...item, bidDraft: event.target.value }
+                              ? {
+                                  ...item,
+                                  bidDraft:
+                                    Number(event.target.value) / rate,
+                                }
                               : item,
                           ),
                         )

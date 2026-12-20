@@ -10,6 +10,11 @@ from stores.models import StoreLocation
 from stores.serializers import StoreBriefSerializer
 
 from .catalog import get_product
+from .currency import (
+    BASE_CURRENCY,
+    convert_from_gbp,
+    supported_currency_codes,
+)
 from .gateway import detect_brand, luhn_valid
 from .models import Order, OrderItem, Payment, SavedPaymentMethod
 
@@ -25,6 +30,7 @@ CARD_FIELDS = ("cardholder_name", "card_number", "exp_month", "exp_year", "cvc")
 PAYMENT_METHOD_CHOICES = (
     ("card", "Card"),
     ("paypal", "PayPal"),
+    ("razorpay", "Razorpay"),
     ("cod", "Cash on Delivery"),
 )
 
@@ -126,6 +132,9 @@ class CreateOrderSerializer(serializers.Serializer):
     promo_code = serializers.CharField(
         max_length=32, required=False, allow_blank=True, default=""
     )
+    currency = serializers.ChoiceField(
+        choices=supported_currency_codes(), default=BASE_CURRENCY
+    )
     fulfilment = serializers.ChoiceField(
         choices=Order.Fulfilment.choices, default=Order.Fulfilment.DELIVERY
     )
@@ -214,12 +223,13 @@ class CreateOrderSerializer(serializers.Serializer):
         items = validated_data["items"]
         shipping_data = validated_data["shipping"]
         promo_code = validated_data.get("promo_code", "")
+        currency = validated_data.get("currency", BASE_CURRENCY)
         fulfilment = validated_data.get(
             "fulfilment", Order.Fulfilment.DELIVERY
         )
         pickup_store = validated_data.get("pickup_store")
 
-        subtotal = money(
+        subtotal_gbp = money(
             sum(
                 (
                     item["product"]["price"] * item["quantity"]
@@ -229,19 +239,23 @@ class CreateOrderSerializer(serializers.Serializer):
             )
         )
         discount_rate = PROMO_CODES.get(promo_code)
-        discount = (
-            money(subtotal * discount_rate)
+        discount_gbp = (
+            money(subtotal_gbp * discount_rate)
             if discount_rate
             else Decimal("0.00")
         )
         if fulfilment == Order.Fulfilment.PICKUP:
-            shipping_cost = Decimal("0.00")
+            shipping_gbp = Decimal("0.00")
         else:
-            shipping_cost = (
+            shipping_gbp = (
                 Decimal("0.00")
-                if subtotal - discount >= FREE_SHIPPING_THRESHOLD
+                if subtotal_gbp - discount_gbp >= FREE_SHIPPING_THRESHOLD
                 else SHIPPING_COST
             )
+
+        subtotal = convert_from_gbp(subtotal_gbp, currency)
+        discount = convert_from_gbp(discount_gbp, currency)
+        shipping_cost = convert_from_gbp(shipping_gbp, currency)
         total = money(subtotal - discount + shipping_cost)
 
         order = Order.objects.create(
@@ -261,6 +275,7 @@ class CreateOrderSerializer(serializers.Serializer):
             discount=discount,
             shipping=shipping_cost,
             total=total,
+            currency=currency,
             idempotency_key=idempotency_key,
         )
         OrderItem.objects.bulk_create(
@@ -270,10 +285,12 @@ class CreateOrderSerializer(serializers.Serializer):
                     product_id=item["product_id"],
                     name=item["product"]["name"],
                     size=item["size"],
-                    unit_price=item["product"]["price"],
+                    unit_price=convert_from_gbp(
+                        item["product"]["price"], currency
+                    ),
                     quantity=item["quantity"],
-                    line_total=money(
-                        item["product"]["price"] * item["quantity"]
+                    line_total=convert_from_gbp(
+                        item["product"]["price"] * item["quantity"], currency
                     ),
                 )
                 for item in items
@@ -283,7 +300,7 @@ class CreateOrderSerializer(serializers.Serializer):
 
 
 class PaymentAttemptSerializer(serializers.Serializer):
-    """Accept raw card details, a saved payment method, PayPal or COD."""
+    """Accept card details, a saved method, PayPal, Razorpay or COD."""
 
     saved_method_id = serializers.IntegerField(required=False, min_value=1)
     method = serializers.ChoiceField(
@@ -296,6 +313,15 @@ class PaymentAttemptSerializer(serializers.Serializer):
     exp_month = serializers.IntegerField(min_value=1, max_value=12, required=False)
     exp_year = serializers.IntegerField(min_value=2000, max_value=2100, required=False)
     cvc = serializers.RegexField(r"^\d{3,4}$", max_length=4, write_only=True, required=False)
+    razorpay_order_id = serializers.CharField(
+        max_length=64, required=False, allow_blank=True
+    )
+    razorpay_payment_id = serializers.CharField(
+        max_length=64, required=False, allow_blank=True
+    )
+    razorpay_signature = serializers.CharField(
+        max_length=128, required=False, allow_blank=True
+    )
 
     def validate_cardholder_name(self, value):
         return value.strip()
@@ -340,6 +366,14 @@ class PaymentAttemptSerializer(serializers.Serializer):
                     "Card details cannot be combined with PayPal."
                 )
             attrs["payment_method"] = SavedPaymentMethod.MethodType.PAYPAL
+            return attrs
+
+        if submitted_method == "razorpay":
+            if has_card_data:
+                raise serializers.ValidationError(
+                    "Card details cannot be combined with Razorpay."
+                )
+            attrs["payment_method"] = "razorpay"
             return attrs
 
         if submitted_method == "cod":

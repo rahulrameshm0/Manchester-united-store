@@ -6,8 +6,9 @@ import teamBanner from "../assets/utd-img/image.png";
 import homeJersey from "../assets/utd-img/img-1.png";
 import giftImg from "../assets/utd-img/img-4.png";
 import retroJersey from "../assets/utd-img/img-3.png";
-import { CATEGORIES, PRODUCTS, findProduct, formatPrice } from "../data/products";
+import { CATEGORIES, PRODUCTS, findProduct } from "../data/products";
 import { ProductRail } from "../components/ProductRail";
+import { useCurrency } from "../context/CurrencyContext";
 import { useStore } from "../context/StoreContext";
 
 const SLIDES = [
@@ -139,6 +140,7 @@ const useCountdown = () => {
 
 export const Dashboard = () => {
   const { recentlyViewed } = useStore();
+  const { formatPrice } = useCurrency();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("new-in");

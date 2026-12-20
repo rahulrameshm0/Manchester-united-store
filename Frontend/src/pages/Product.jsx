@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   findProduct,
-  formatPrice,
   getProductReviews,
   getRelatedProducts,
 } from "../data/products";
+import { useCurrency } from "../context/CurrencyContext";
 import { useStore } from "../context/StoreContext";
 import { ProductCard } from "../components/ProductCard";
 import { ProductRail } from "../components/ProductRail";
@@ -29,6 +29,7 @@ export const Product = () => {
 
 const ProductDetail = ({ id }) => {
   const product = findProduct(id);
+  const { formatPrice } = useCurrency();
   const {
     addToCart,
     toggleWishlist,

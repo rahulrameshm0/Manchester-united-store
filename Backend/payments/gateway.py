@@ -33,13 +33,18 @@ PAYMENT_METHOD_CATALOG = {
         "description": "Pay with your PayPal balance or linked account",
         "icon": "logo-paypal",
     },
+    "razorpay": {
+        "label": "Razorpay",
+        "description": "UPI, cards, netbanking and wallets via Razorpay",
+        "icon": "wallet-outline",
+    },
     "cod": {
         "label": "Cash on Delivery",
         "description": "Pay with cash when your order is delivered",
         "icon": "cash-outline",
     },
 }
-DEFAULT_ENABLED_METHODS = ("card", "paypal", "cod")
+DEFAULT_ENABLED_METHODS = ("card", "paypal", "razorpay", "cod")
 
 
 def enabled_method_ids():

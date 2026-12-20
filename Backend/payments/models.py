@@ -61,6 +61,7 @@ class Order(models.Model):
     idempotency_key = models.CharField(
         max_length=128, null=True, blank=True, editable=False
     )
+    razorpay_order_id = models.CharField(max_length=64, blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
     paid_at = models.DateTimeField(null=True, blank=True)

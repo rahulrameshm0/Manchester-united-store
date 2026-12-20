@@ -1,13 +1,101 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { useCurrency } from "../context/CurrencyContext";
 import {
   ApiError,
   extractErrorMessage,
   paymentsApi,
   storesApi,
 } from "../lib/api";
-import { formatPrice } from "../data/products";
+
+const RAZORPAY_SCRIPT_URL = "https://checkout.razorpay.com/v1/checkout.js";
+let razorpayScriptPromise = null;
+
+const loadRazorpayScript = () => {
+  if (typeof window === "undefined") {
+    return Promise.reject(new Error("Razorpay Checkout is unavailable."));
+  }
+  if (window.Razorpay) return Promise.resolve(window.Razorpay);
+  if (!razorpayScriptPromise) {
+    razorpayScriptPromise = new Promise((resolve, reject) => {
+      const fail = () => {
+        razorpayScriptPromise = null;
+        reject(
+          new Error(
+            "Unable to load Razorpay Checkout. Check your connection and try again.",
+          ),
+        );
+      };
+      const succeed = () => {
+        if (window.Razorpay) resolve(window.Razorpay);
+        else fail();
+      };
+      const existing = document.querySelector(
+        `script[src="${RAZORPAY_SCRIPT_URL}"]`,
+      );
+      if (existing) {
+        if (existing.dataset.loaded === "true") {
+          succeed();
+          return;
+        }
+        existing.addEventListener("load", succeed, { once: true });
+        existing.addEventListener("error", fail, { once: true });
+        return;
+      }
+      const script = document.createElement("script");
+      script.src = RAZORPAY_SCRIPT_URL;
+      script.async = true;
+      script.dataset.loaded = "false";
+      script.addEventListener(
+        "load",
+        () => {
+          script.dataset.loaded = "true";
+          succeed();
+        },
+        { once: true },
+      );
+      script.addEventListener("error", fail, { once: true });
+      document.body.appendChild(script);
+    });
+  }
+  return razorpayScriptPromise;
+};
+
+const runRazorpayCheckout = async (options) => {
+  const Razorpay = await loadRazorpayScript();
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const finish = (callback, value) => {
+      if (settled) return;
+      settled = true;
+      callback(value);
+    };
+    const instance = new Razorpay({
+      ...options,
+      handler: (response) => finish(resolve, response),
+      modal: {
+        ondismiss: () =>
+          finish(
+            reject,
+            new Error("Razorpay checkout was closed before payment completed."),
+          ),
+        escape: true,
+        backdropclose: false,
+      },
+    });
+    instance.on("payment.failed", (response) => {
+      finish(
+        reject,
+        new Error(
+          response?.error?.description ||
+            "Razorpay payment failed. Please try again.",
+        ),
+      );
+    });
+    instance.open();
+  });
+};
 
 const MONTHS = Array.from({ length: 12 }, (_, index) => ({
   value: String(index + 1),
@@ -46,6 +134,7 @@ export const PaymentSection = ({
   onSuccess,
 }) => {
   const { user, initializing } = useAuth();
+  const { currency, formatPrice } = useCurrency();
   const [shippingForm, setShippingForm] = useState({
     fullName: null,
     email: null,
@@ -62,6 +151,10 @@ export const PaymentSection = ({
   const [pickupStoreId, setPickupStoreId] = useState("");
   const [savedMethods, setSavedMethods] = useState([]);
   const [paymentMethodsMeta, setPaymentMethodsMeta] = useState([]);
+  const [razorpayInfo, setRazorpayInfo] = useState({
+    configured: false,
+    demoMode: true,
+  });
   const [setupLoading, setSetupLoading] = useState(false);
   const [setupError, setSetupError] = useState("");
   const [paymentChoice, setPaymentChoice] = useState("new");
@@ -141,6 +234,10 @@ export const PaymentSection = ({
         const methods = Array.isArray(meta?.methods) ? meta.methods : [];
         setSavedMethods(savedList);
         setPaymentMethodsMeta(methods);
+        setRazorpayInfo({
+          configured: Boolean(meta?.razorpay?.configured),
+          demoMode: meta?.razorpay?.demo_mode ?? true,
+        });
         const paypalEnabled = methods.some(
           (method) => method.id === "paypal" && method.enabled,
         );
@@ -194,6 +291,9 @@ export const PaymentSection = ({
   const codEnabled = paymentMethodsMeta.some(
     (method) => method.id === "cod" && method.enabled,
   );
+  const razorpayEnabled = paymentMethodsMeta.some(
+    (method) => method.id === "razorpay" && method.enabled,
+  );
   const selectedSaved =
     savedMethods.find((method) => paymentChoice === `saved:${method.id}`) ||
     null;
@@ -201,8 +301,13 @@ export const PaymentSection = ({
     !selectedSaved && paymentChoice === "paypal" && paypalEnabled;
   const payingWithCod =
     !selectedSaved && paymentChoice === "cod" && codEnabled && !isPickup;
+  const payingWithRazorpay =
+    !selectedSaved && paymentChoice === "razorpay" && razorpayEnabled;
   const payingWithNewCard =
-    !selectedSaved && !payingWithPaypal && !payingWithCod;
+    !selectedSaved &&
+    !payingWithPaypal &&
+    !payingWithCod &&
+    !payingWithRazorpay;
 
   const resetPendingOrder = () => {
     if (pendingOrder) setPendingOrder(null);
@@ -265,7 +370,10 @@ export const PaymentSection = ({
     }
     setSubmitting(true);
     try {
-      let order = pendingOrder;
+      let order = pendingOrder?.currency === currency ? pendingOrder : null;
+      if (pendingOrder && !order) {
+        idempotencyKey.current = makeIdempotencyKey();
+      }
       if (!order) {
         const itemsPayload = items.map(({ product, size, quantity }) => ({
           product_id: product.id,
@@ -291,6 +399,7 @@ export const PaymentSection = ({
           shipping: shippingPayload,
           promo_code: promoApplied ? "UNITED10" : "",
           fulfilment,
+          currency,
         };
         if (isPickup) orderPayload.pickup_store_id = Number(pickupStoreId);
 
@@ -301,6 +410,7 @@ export const PaymentSection = ({
         order = {
           orderNumber: created.order_number,
           total: created.total,
+          currency: created.currency || currency,
         };
         setPendingOrder(order);
       }
@@ -310,6 +420,32 @@ export const PaymentSection = ({
         paymentPayload = { saved_method_id: selectedSaved.id };
       } else if (payingWithPaypal) {
         paymentPayload = { method: "paypal" };
+      } else if (payingWithRazorpay) {
+        const init = await paymentsApi.createRazorpayOrder(order.orderNumber);
+        if (init?.demo_mode || !init?.key_id) {
+          throw new ApiError(
+            "Razorpay is not configured on the server. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET to Backend/.env and restart the server.",
+            0,
+          );
+        }
+        const checkout = await runRazorpayCheckout({
+          key: init.key_id,
+          amount: init.amount,
+          currency: init.currency,
+          name: init.name || "United Store",
+          description: init.description || `Order ${order.orderNumber}`,
+          order_id: init.razorpay_order_id,
+          prefill: init.prefill,
+          notes: init.notes,
+          theme: { color: "#da291c" },
+        });
+        paymentPayload = {
+          method: "razorpay",
+          razorpay_order_id:
+            checkout?.razorpay_order_id || init.razorpay_order_id,
+          razorpay_payment_id: checkout?.razorpay_payment_id,
+          razorpay_signature: checkout?.razorpay_signature,
+        };
       } else if (payingWithCod) {
         paymentPayload = { method: "cod" };
       } else {
@@ -343,6 +479,7 @@ export const PaymentSection = ({
         setPendingOrder({
           orderNumber: err.data.order.order_number,
           total: err.data.order.total,
+          currency: err.data.order.currency || currency,
         });
       }
       if (err instanceof ApiError && err.status === 401) {
@@ -459,7 +596,9 @@ export const PaymentSection = ({
                 <ion-icon name="cube-outline"></ion-icon>
                 <span>
                   <strong>Delivery</strong>
-                  <small>Free over £50 · 2–4 working days</small>
+                  <small>
+                    Free over {formatPrice(50)} · 2–4 working days
+                  </small>
                 </span>
               </button>
               <button
@@ -752,6 +891,30 @@ export const PaymentSection = ({
                 </label>
               )}
 
+              {razorpayEnabled && (
+                <label
+                  className={`payment-choice ${
+                    paymentChoice === "razorpay" ? "is-active" : ""
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="paymentChoice"
+                    value="razorpay"
+                    checked={paymentChoice === "razorpay"}
+                    onChange={choosePayment}
+                  />
+                  <ion-icon name="wallet-outline"></ion-icon>
+                  <span className="payment-choice-copy">
+                    <strong>Razorpay</strong>
+                    <small>
+                      UPI, cards, netbanking &amp; wallets
+                      {razorpayInfo.demoMode ? " · Setup required" : ""}
+                    </small>
+                  </span>
+                </label>
+              )}
+
               {codEnabled && !isPickup && (
                 <label
                   className={`payment-choice ${
@@ -803,6 +966,31 @@ export const PaymentSection = ({
                     You&apos;ll approve this payment with PayPal (demo: approved
                     instantly). No real money moves.
                   </p>
+                </div>
+              </div>
+            )}
+
+            {payingWithRazorpay && (
+              <div className="saved-method-panel">
+                <ion-icon name="wallet-outline"></ion-icon>
+                <div>
+                  <strong>Pay with Razorpay</strong>
+                  {razorpayInfo.demoMode ? (
+                    <p>
+                      Razorpay keys are not configured on the server yet. Add{" "}
+                      <strong>RAZORPAY_KEY_ID</strong> and{" "}
+                      <strong>RAZORPAY_KEY_SECRET</strong> to{" "}
+                      <code>Backend/.env</code> and restart the server to open
+                      the live Razorpay Checkout window.
+                    </p>
+                  ) : (
+                    <p>
+                      You&apos;ll complete your{" "}
+                      {formatPrice(effectiveTotal)} payment in the secure
+                      Razorpay Checkout window using UPI, cards, netbanking or
+                      wallets. Your card details never touch our servers.
+                    </p>
+                  )}
                 </div>
               </div>
             )}
@@ -962,12 +1150,21 @@ export const PaymentSection = ({
               {submitting ? (
                 <>
                   <span className="payment-spinner" aria-hidden="true" />
-                  {payingWithCod ? "Placing order…" : "Processing payment…"}
+                  {payingWithCod
+                    ? "Placing order…"
+                    : payingWithRazorpay
+                      ? "Opening Razorpay…"
+                      : "Processing payment…"}
                 </>
               ) : payingWithCod ? (
                 <>
                   <ion-icon name="cash-outline"></ion-icon>
                   Place order · Pay {formatPrice(effectiveTotal)} on delivery
+                </>
+              ) : payingWithRazorpay ? (
+                <>
+                  <ion-icon name="wallet-outline"></ion-icon>
+                  Pay {formatPrice(effectiveTotal)} with Razorpay
                 </>
               ) : (
                 <>
@@ -1053,6 +1250,7 @@ export const PaymentSection = ({
           </ul>
         </aside>
       </div>
+
     </section>
   );
 };

@@ -415,6 +415,138 @@ class PaymentAPITests(APITestCase):
         self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
         self.assertEqual(Payment.objects.count(), 0)
 
+    def test_order_currency_conversion_and_validation(self):
+        from .currency import convert_from_gbp
+
+        response = self.client.post(
+            reverse("order-list-create"),
+            self.payload(currency="INR"),
+            format="json",
+        )
+        self.assertEqual(response.status_code, status.HTTP_201_CREATED)
+        data = response.data
+        self.assertEqual(data["currency"], "INR")
+        self.assertEqual(
+            Decimal(data["subtotal"]),
+            convert_from_gbp(Decimal("85.00"), "INR"),
+        )
+        self.assertEqual(
+            Decimal(data["total"]),
+            convert_from_gbp(Decimal("85.00"), "INR"),
+        )
+        self.assertEqual(
+            Decimal(data["items"][0]["unit_price"]),
+            convert_from_gbp(Decimal("85.00"), "INR"),
+        )
+
+        mug = self.client.post(
+            reverse("order-list-create"),
+            self.payload(
+                items=[
+                    {
+                        "product_id": "crest-mug",
+                        "size": "One Size",
+                        "quantity": 1,
+                    }
+                ],
+                currency="INR",
+            ),
+            format="json",
+        )
+        self.assertEqual(mug.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(
+            Decimal(mug.data["shipping"]),
+            convert_from_gbp(Decimal("4.99"), "INR"),
+        )
+        self.assertEqual(
+            Decimal(mug.data["total"]),
+            convert_from_gbp(Decimal("14.00"), "INR")
+            + convert_from_gbp(Decimal("4.99"), "INR"),
+        )
+
+        unsupported = self.client.post(
+            reverse("order-list-create"),
+            self.payload(currency="XYZ"),
+            format="json",
+        )
+        self.assertEqual(unsupported.status_code, status.HTTP_400_BAD_REQUEST)
+
+    def test_currency_catalog_endpoint(self):
+        response = APIClient().get(reverse("payment-currencies"))
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(response.data["base"], "GBP")
+        codes = [item["code"] for item in response.data["currencies"]]
+        self.assertIn("INR", codes)
+        self.assertIn("USD", codes)
+        self.assertIn("GBP", codes)
+        inr = next(
+            item for item in response.data["currencies"] if item["code"] == "INR"
+        )
+        self.assertGreater(inr["rate"], 1)
+
+    def test_razorpay_demo_checkout_flow(self):
+        order_number = self.create_order().data["order_number"]
+
+        init = self.client.post(
+            reverse(
+                "order-razorpay", kwargs={"order_number": order_number}
+            )
+        )
+        self.assertEqual(init.status_code, status.HTTP_200_OK)
+        self.assertTrue(init.data["demo_mode"])
+        self.assertEqual(init.data["currency"], "GBP")
+        self.assertEqual(
+            init.data["amount"], int(Decimal("85.00") * 100)
+        )
+        self.assertTrue(
+            init.data["razorpay_order_id"].startswith("rzp_demo_")
+        )
+
+        paid = self.client.post(
+            reverse("order-pay", kwargs={"order_number": order_number}),
+            {"method": "razorpay"},
+            format="json",
+        )
+        self.assertEqual(paid.status_code, status.HTTP_200_OK)
+        self.assertEqual(paid.data["status"], Order.Status.PAID)
+        self.assertEqual(paid.data["payment"]["method"], "razorpay")
+        self.assertEqual(paid.data["payment"]["provider"], "razorpay")
+        self.assertEqual(paid.data["payment"]["card_brand"], "Razorpay")
+        self.assertTrue(
+            paid.data["payment"]["transaction_id"].startswith("rzp_demo_")
+        )
+
+    def test_razorpay_live_payment_requires_valid_signature(self):
+        order_number = self.create_order().data["order_number"]
+        with self.settings(
+            RAZORPAY_KEY_ID="rzp_test_key",
+            RAZORPAY_KEY_SECRET="test_secret",
+        ):
+            missing = self.client.post(
+                reverse("order-pay", kwargs={"order_number": order_number}),
+                {"method": "razorpay"},
+                format="json",
+            )
+            self.assertEqual(missing.status_code, status.HTTP_400_BAD_REQUEST)
+
+            bad = self.client.post(
+                reverse("order-pay", kwargs={"order_number": order_number}),
+                {
+                    "method": "razorpay",
+                    "razorpay_order_id": "order_123",
+                    "razorpay_payment_id": "pay_123",
+                    "razorpay_signature": "bad_signature",
+                },
+                format="json",
+            )
+            self.assertEqual(bad.status_code, status.HTTP_400_BAD_REQUEST)
+
+        self.assertEqual(Payment.objects.count(), 0)
+        self.assertEqual(
+            Order.objects.get(order_number=order_number).status,
+            Order.Status.PENDING,
+        )
+
     def test_cancel_order_and_pay_cancelled_order(self):
         order_number = self.create_order().data["order_number"]
 
@@ -782,9 +914,11 @@ class SavedPaymentMethodAPITests(APITestCase):
         default = APIClient().get(reverse("payment-methods"))
         self.assertEqual(
             [method["id"] for method in default.data["methods"]],
-            ["card", "paypal", "cod"],
+            ["card", "paypal", "razorpay", "cod"],
         )
         self.assertEqual(default.data["provider"], "mock")
+        self.assertTrue(default.data["razorpay"]["demo_mode"])
+        self.assertIn("INR", default.data["currencies"])
 
         with override_settings(PAYMENT_ENABLED_METHODS=["card"]):
             card_only = APIClient().get(reverse("payment-methods"))

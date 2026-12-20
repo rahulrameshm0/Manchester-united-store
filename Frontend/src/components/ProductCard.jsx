@@ -1,12 +1,13 @@
 import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { formatPrice } from "../data/products";
+import { useCurrency } from "../context/CurrencyContext";
 import { useStore } from "../context/StoreContext";
 import { QuickView } from "./QuickView";
 
 export const ProductCard = ({ product }) => {
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, wishlist } = useStore();
+  const { formatPrice } = useCurrency();
   const [quickViewOpen, setQuickViewOpen] = useState(false);
   const closeQuickView = useCallback(() => setQuickViewOpen(false), []);
   const saved = wishlist.includes(product.id);

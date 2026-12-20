@@ -1,14 +1,22 @@
 import { useMemo, useState } from "react";
 import { PRODUCTS } from "../data/products";
+import { useCurrency } from "../context/CurrencyContext";
 import { ProductCard } from "./ProductCard";
 
 const PRICE_RANGES = [
-  { id: "all", label: "All prices" },
-  { id: "under-25", label: "Under £25", min: 0, max: 25 },
-  { id: "25-50", label: "£25 – £50", min: 25, max: 50 },
-  { id: "50-100", label: "£50 – £100", min: 50, max: 100 },
-  { id: "over-100", label: "£100+", min: 100, max: Infinity },
+  { id: "all", min: 0, max: Infinity },
+  { id: "under-25", min: 0, max: 25 },
+  { id: "25-50", min: 25, max: 50 },
+  { id: "50-100", min: 50, max: 100 },
+  { id: "over-100", min: 100, max: Infinity },
 ];
+
+const priceRangeLabel = (range, formatPrice) => {
+  if (range.id === "all") return "All prices";
+  if (range.id === "under-25") return `Under ${formatPrice(range.max)}`;
+  if (range.id === "over-100") return `${formatPrice(range.min)}+`;
+  return `${formatPrice(range.min)} – ${formatPrice(range.max)}`;
+};
 
 const SORTS = [
   { id: "featured", label: "Featured" },
@@ -34,6 +42,7 @@ export const Shop = ({
   saleOnly = false,
   newOnly = false,
 }) => {
+  const { formatPrice } = useCurrency();
   const [priceRange, setPriceRange] = useState("all");
   const [size, setSize] = useState("all");
   const [colour, setColour] = useState("all");
@@ -193,7 +202,7 @@ export const Shop = ({
                   checked={priceRange === range.id}
                   onChange={() => setPriceRange(range.id)}
                 />
-                <span>{range.label}</span>
+                <span>{priceRangeLabel(range, formatPrice)}</span>
               </label>
             ))}
           </fieldset>
