@@ -123,7 +123,9 @@ const megaProductsFor = (to) => {
     return PRODUCTS.filter((product) => product.oldPrice).slice(0, 3);
   }
   if (to === "/new-fashion") {
-    return PRODUCTS.filter((product) => product.category === "New Fashion").slice(0, 3);
+    return PRODUCTS.filter(
+      (product) => product.category === "New Fashion",
+    ).slice(0, 3);
   }
   const categoryMap = {
     "/jerseys": "Jerseys",
@@ -228,10 +230,7 @@ export const Navbar = () => {
         </div>
       </div>
 
-      <header
-        className="site-header"
-        onMouseLeave={() => setHoveredMenu(null)}
-      >
+      <header className="site-header" onMouseLeave={() => setHoveredMenu(null)}>
         <div className="header-inner">
           <div className="header-mobile-tools">
             <button
@@ -254,7 +253,11 @@ export const Navbar = () => {
               setHoveredMenu(null);
             }}
           >
-            <img className="brand-logo" src="/img/logo.svg" alt="Manchester United" />
+            <img
+              className="brand-logo"
+              src="/img/logo.svg"
+              alt="Manchester United"
+            />
             <img
               className="brand-trident"
               src="/img/logo-trident.svg"
@@ -281,7 +284,9 @@ export const Navbar = () => {
                     }
                   >
                     <span className="main-nav-label">
-                      {link.badge && <span className="nav-badge">{link.badge}</span>}
+                      {link.badge && (
+                        <span className="nav-badge">{link.badge}</span>
+                      )}
                       {link.label}
                     </span>
                   </NavLink>
@@ -313,13 +318,18 @@ export const Navbar = () => {
             </Link>
             <Link to="/cart" className="icon-btn" aria-label="Shopping bag">
               <ion-icon name="bag-outline"></ion-icon>
-              {cartCount > 0 && <span className="count-badge">{cartCount}</span>}
+              {cartCount > 0 && (
+                <span className="count-badge">{cartCount}</span>
+              )}
             </Link>
           </div>
         </div>
 
         {activeMega && (
-          <div className="mega-menu" onMouseEnter={() => setHoveredMenu(hoveredMenu)}>
+          <div
+            className="mega-menu"
+            onMouseEnter={() => setHoveredMenu(hoveredMenu)}
+          >
             <div className="mega-menu-inner">
               <div className="mega-menu-copy">
                 <h3>{activeMega.heading}</h3>
@@ -434,7 +444,12 @@ export const Navbar = () => {
       )}
 
       {searchOpen && (
-        <div className="search-overlay" role="dialog" aria-modal="true" aria-label="Search products">
+        <div
+          className="search-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Search products"
+        >
           <button
             type="button"
             className="search-scrim"
@@ -490,7 +505,11 @@ export const Navbar = () => {
                 </p>
               )}
               {query.trim() && (
-                <button type="button" className="search-all" onClick={submitSearch}>
+                <button
+                  type="button"
+                  className="search-all"
+                  onClick={submitSearch}
+                >
                   View all results
                   <ion-icon name="arrow-forward-outline"></ion-icon>
                 </button>
