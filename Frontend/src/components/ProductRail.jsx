@@ -21,7 +21,9 @@ export const ProductRail = ({
     const track = trackRef.current;
     if (!track) return;
     setCanScrollLeft(track.scrollLeft > 4);
-    setCanScrollRight(track.scrollLeft + track.clientWidth < track.scrollWidth - 4);
+    setCanScrollRight(
+      track.scrollLeft + track.clientWidth < track.scrollWidth - 4,
+    );
   };
 
   useEffect(() => {
@@ -40,7 +42,9 @@ export const ProductRail = ({
     const track = trackRef.current;
     if (!track) return;
     const card = track.querySelector(".product-card");
-    const amount = card ? card.getBoundingClientRect().width + 16 : track.clientWidth * 0.8;
+    const amount = card
+      ? card.getBoundingClientRect().width + 16
+      : track.clientWidth * 0.8;
     track.scrollBy({ left: amount * direction, behavior: "smooth" });
   };
 
