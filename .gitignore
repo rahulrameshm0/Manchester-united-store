@@ -1,0 +1,30 @@
+# Secrets / local environment (keep example templates tracked)
+.env
+.env.*
+!.env.example
+!*.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+Backend/.venv/
+Backend/db.sqlite3
+Backend/staticfiles/
+
+# Node / frontend builds
+Frontend/node_modules/
+Frontend/dist/
+Frontend/dist-ssr/
+Frontend/*.local
+
+# Logs, OS and editor files
+*.log
+logs/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

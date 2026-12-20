@@ -31,7 +31,11 @@ Browse jerseys, trainingwear, retro shirts, accessories and gifts; manage a bag 
 ├── docker/             # nginx config and container entrypoint
 ├── Dockerfile          # Multi-stage build: frontend build + Django/Gunicorn/nginx runtime
 ├── docker-compose.yml  # Local single-service stack
+├── docker-compose.prod.yml # Production stack using the published GHCR image
+├── .github/workflows/  # CI, image publishing and optional SSH deployment
+├── Makefile            # Local developer/DevOps commands
 ├── DOCKER.md           # Docker and production deployment guide
+├── DEVOPS.md           # CI/CD pipeline, deployment secrets and operations
 ├── Backend/README.md   # Backend setup, env vars, API reference, security notes
 └── Frontend/README.md  # Frontend scripts, pages and structure
 ```
@@ -122,3 +126,4 @@ Card, PayPal or Cash on Delivery is accepted in the demo checkout (Cash on Deliv
 - [Backend/README.md](Backend/README.md) — backend setup, environment variables, auth/payments API, security and tests
 - [Frontend/README.md](Frontend/README.md) — frontend scripts, routes and structure
 - [DOCKER.md](DOCKER.md) — Docker usage and production deployment
+- [DEVOPS.md](DEVOPS.md) — CI/CD workflows, GHCR publishing, SSH deployment secrets, smoke tests and rollback

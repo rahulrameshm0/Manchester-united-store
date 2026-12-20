@@ -32,7 +32,8 @@ Environment variables (see `.env.example`):
 | `JWT_REFRESH_DAYS` | `7` | Refresh token lifetime |
 | `JWT_AUDIENCE` / `JWT_ISSUER` | `united-store-api` / `united-store-backend` | Token claims |
 | `PAYMENT_PROVIDER` | `mock` | Payment gateway provider. `mock` is the bundled deterministic demo gateway; unsupported providers fail fast until an adapter is added in `payments/gateway.py` |
-| `PAYMENT_ENABLED_METHODS` | `card,paypal,cod` | Comma-separated payment methods exposed by `/api/payments/methods/` and accepted at checkout (`card`, `paypal`, `cod` for Cash on Delivery on delivery orders) |
+| `PAYMENT_ENABLED_METHODS` | `card,paypal,razorpay,cod` | Comma-separated payment methods exposed by `/api/payments/methods/` and accepted at checkout (`card`, `paypal`, `razorpay`, `cod` for Cash on Delivery on delivery orders) |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET` | empty | Razorpay Checkout keys. Set both to enable live Razorpay Checkout (test or live keys from the Razorpay dashboard); leave empty to keep the server-side demo path disabled. |
 | `THROTTLE_*_RATE` | see `.env.example` | Per-scope DRF rate limits |
 | `LOGIN_MAX_ATTEMPTS` / `LOGIN_LOCKOUT_SECONDS` | `5` / `900` | Brute-force lockout per IP + email |
 | `DJANGO_CACHE_BACKEND` / `DJANGO_CACHE_LOCATION` | LocMem | Cache for throttles and lockouts (use Redis in multi-worker production) |

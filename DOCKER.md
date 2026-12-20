@@ -85,7 +85,15 @@ Alternatively put the same environment variables in an `.env` file next to
 | `GUNICORN_WORKERS` / `GUNICORN_THREADS` / `GUNICORN_TIMEOUT` | `2` / `2` / `60`      | Gunicorn tuning. SQLite works best with a small worker count.          |
 | `DJANGO_SUPERUSER_EMAIL` + `DJANGO_SUPERUSER_PASSWORD`       | unset                 | Optional; creates the admin user on startup if missing.                |
 | `PAYMENT_PROVIDER`                                           | `mock`                | Bundled demo gateway; no real money moves.                             |
-| `PAYMENT_ENABLED_METHODS`                                    | `card,paypal`         | Methods offered at checkout (comma-separated).                         |
+| `PAYMENT_ENABLED_METHODS`                                    | `card,paypal,razorpay,cod` | Methods offered at checkout (comma-separated).                    |
+| `RAZORPAY_KEY_ID` / `RAZORPAY_KEY_SECRET`                    | unset → demo mode     | Set both Razorpay keys to enable live Razorpay Checkout.               |
+
+## CI/CD
+
+GitHub Actions runs backend checks/tests, frontend lint/build and a Docker
+smoke test on every pull request; pushes to `main` and `v*` tags publish the
+image to GHCR and optionally deploy over SSH. See [DEVOPS.md](DEVOPS.md) for
+workflow details and required secrets.
 
 ## Notes
 
