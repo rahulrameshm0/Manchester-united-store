@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- Stage 1: build the React/Vite storefront ----------
-FROM node:24-bookworm-slim AS frontend-build
+FROM node:25-bookworm-slim AS frontend-build
 
 WORKDIR /app/frontend
 
