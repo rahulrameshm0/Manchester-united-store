@@ -38,7 +38,9 @@ export const ProductCard = ({ product }) => {
             {discount > 0 ? (
               <span className="badge-pill badge-pill--sale">-{discount}%</span>
             ) : (
-              product.badge && <span className="badge-pill">{product.badge}</span>
+              product.badge && (
+                <span className="badge-pill">{product.badge}</span>
+              )
             )}
             {product.isNew && discount === 0 && (
               <span className="badge-pill badge-pill--new">New</span>
@@ -60,18 +62,16 @@ export const ProductCard = ({ product }) => {
             type="button"
             className={`wish-btn ${saved ? "is-saved" : ""}`}
             aria-label={
-              saved ? `Remove ${product.name} from wishlist` : `Save ${product.name}`
+              saved
+                ? `Remove ${product.name} from wishlist`
+                : `Save ${product.name}`
             }
             aria-pressed={saved}
             onClick={() => toggleWishlist(product)}
           >
             <ion-icon name={saved ? "heart" : "heart-outline"}></ion-icon>
           </button>
-          <button
-            type="button"
-            className="quick-add"
-            onClick={handleQuickAdd}
-          >
+          <button type="button" className="quick-add" onClick={handleQuickAdd}>
             {singleSize ? "Add to bag" : "Select size"}
           </button>
         </div>
@@ -80,13 +80,20 @@ export const ProductCard = ({ product }) => {
           <div className="product-price-row">
             <div className="product-price">
               {product.oldPrice && (
-                <span className="price-old">{formatPrice(product.oldPrice)}</span>
+                <span className="price-old">
+                  {formatPrice(product.oldPrice)}
+                </span>
               )}
-              <span className={product.oldPrice ? "price price--sale" : "price"}>
+              <span
+                className={product.oldPrice ? "price price--sale" : "price"}
+              >
                 {formatPrice(product.price)}
               </span>
             </div>
-            <div className="product-rating" aria-label={`${product.rating} out of 5 stars`}>
+            <div
+              className="product-rating"
+              aria-label={`${product.rating} out of 5 stars`}
+            >
               <span className="stars" aria-hidden="true">
                 ★
               </span>
@@ -98,7 +105,10 @@ export const ProductCard = ({ product }) => {
           </h3>
           <p className="product-cat">{product.category}</p>
           {product.colours?.length > 0 && (
-            <div className="product-colours" aria-label={`Colours: ${product.colours.join(", ")}`}>
+            <div
+              className="product-colours"
+              aria-label={`Colours: ${product.colours.join(", ")}`}
+            >
               {product.colours.slice(0, 4).map((colour) => (
                 <span
                   key={colour}

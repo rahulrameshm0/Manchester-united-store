@@ -195,9 +195,8 @@ export const PaymentSection = ({
     (method) => method.id === "cod" && method.enabled,
   );
   const selectedSaved =
-    savedMethods.find(
-      (method) => paymentChoice === `saved:${method.id}`,
-    ) || null;
+    savedMethods.find((method) => paymentChoice === `saved:${method.id}`) ||
+    null;
   const payingWithPaypal =
     !selectedSaved && paymentChoice === "paypal" && paypalEnabled;
   const payingWithCod =
@@ -323,7 +322,10 @@ export const PaymentSection = ({
         };
       }
 
-      const paid = await paymentsApi.payOrder(order.orderNumber, paymentPayload);
+      const paid = await paymentsApi.payOrder(
+        order.orderNumber,
+        paymentPayload,
+      );
       const expectedStatus = payingWithCod ? "confirmed" : "paid";
       if (paid?.status !== expectedStatus) {
         throw new ApiError(
@@ -362,7 +364,10 @@ export const PaymentSection = ({
     return (
       <section className="payment-section" aria-label="Secure payment">
         <div className="payment-gate">
-          <span className="payment-spinner payment-spinner--large" aria-hidden="true" />
+          <span
+            className="payment-spinner payment-spinner--large"
+            aria-hidden="true"
+          />
           <p className="payment-loading-text">Checking your secure session…</p>
         </div>
       </section>
@@ -520,7 +525,9 @@ export const PaymentSection = ({
                       <p>{selectedStore.full_address}</p>
                       {selectedStore.phone && (
                         <p>
-                          <a href={`tel:${selectedStore.phone.replace(/\s+/g, "")}`}>
+                          <a
+                            href={`tel:${selectedStore.phone.replace(/\s+/g, "")}`}
+                          >
                             {selectedStore.phone}
                           </a>
                         </p>
@@ -672,16 +679,13 @@ export const PaymentSection = ({
             >
               {savedMethods
                 .filter(
-                  (method) =>
-                    method.method_type !== "paypal" || paypalEnabled,
+                  (method) => method.method_type !== "paypal" || paypalEnabled,
                 )
                 .map((method) => (
                   <label
                     key={method.id}
                     className={`payment-choice ${
-                      paymentChoice === `saved:${method.id}`
-                        ? "is-active"
-                        : ""
+                      paymentChoice === `saved:${method.id}` ? "is-active" : ""
                     }`}
                   >
                     <input
@@ -850,7 +854,9 @@ export const PaymentSection = ({
                       type="text"
                       name="cardholderName"
                       value={effectiveCardholder}
-                      onChange={(event) => setCardholderName(event.target.value)}
+                      onChange={(event) =>
+                        setCardholderName(event.target.value)
+                      }
                       autoComplete="cc-name"
                       placeholder="Name as it appears on your card"
                       required
